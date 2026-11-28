@@ -16,6 +16,7 @@ import { fractionVisualSvg, pizzaSvg } from "../visuals.js";
 import { expander, numberField } from "../ui.js";
 import { el, raw, clear } from "../dom.js";
 import { typedAnswerGame } from "./common.js";
+import { GRADE8_FIRST_LEVEL, breukenProblem } from "./grade8.js";
 import * as sound from "../sound.js";
 
 const GAME_KEY = "breuken";
@@ -28,6 +29,7 @@ function properNumerator(d) {
 }
 
 export function generate(level) {
+  if (level >= GRADE8_FIRST_LEVEL) return breukenProblem(level);
   let den;
   let n1;
   let n2;
@@ -300,6 +302,7 @@ export const render = typedAnswerGame({
   okIcon: "🎉",
   badIcon: "🔥",
   tipKey: "breuken.why_tip",
+  tipFor: (problem) => problem.tip ?? null,
   generate,
   visuals: (problem) => problem.visualFracs.map(([n, d]) => fractionVisualSvg(n, d)),
   answer: fractionAnswer,

@@ -47,7 +47,7 @@ const ROUTES = [
   "getallen", "bliksemronde", "getallenjacht", "logica", "code", "lezen", "woorden", "spelling",
   "fladdervogel", "sprongheld", "lavatoren", "turbokart", "rekendoku", "tafeltactiek", "pretparkbaas",
   "telduel", "weegpuzzel", "rekenmachine", "getallenbouwer",
-  "sterrenpad", "compete", "rewards", "uitleg", "dashboard",
+  "sterrenpad", "baas", "readme", "compete", "rewards", "uitleg", "dashboard",
 ];
 const TYPES = {
   ".html": "text/html; charset=utf-8",

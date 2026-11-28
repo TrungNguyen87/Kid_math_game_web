@@ -12,6 +12,7 @@ import { getLanguage, t } from "../i18n.js";
 import { choice, coinFlip, randInt, range } from "../rng.js";
 import { numberLineSvg } from "../visuals.js";
 import { fmtSigned, formatNum1, numberAnswer, twoFieldAnswer, typedAnswerGame } from "./common.js";
+import { GRADE8_FIRST_LEVEL, getallenProblem } from "./grade8.js";
 
 const GAME_KEY = "getallen";
 
@@ -73,6 +74,7 @@ export function powersAndNegatives() {
 }
 
 export function generate(level) {
+  if (level >= GRADE8_FIRST_LEVEL) return getallenProblem(level);
   const lang = getLanguage();
   let answerKind = "int"; // "int", "decimal1" or "two_part"
   let visual = null;
@@ -177,6 +179,7 @@ export const render = typedAnswerGame({
   okIcon: "🛰️",
   badIcon: "☄️",
   tipKey: "getallen.why_tip",
+  tipFor: (problem) => problem.tip ?? null,
   generate,
   visuals: (problem) => (problem.visual ? [problem.visual] : []),
   answer: (problem, api) => {

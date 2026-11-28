@@ -13,11 +13,14 @@ import { arrayGridSvg, skipCountSvg } from "../visuals.js";
 import { expander } from "../ui.js";
 import { el, raw } from "../dom.js";
 import { numberAnswer, typedAnswerGame } from "./common.js";
+import { GRADE8_FIRST_LEVEL, tafelProblem } from "./grade8.js";
 
 const GAME_KEY = "tafel";
 const WORD_TEMPLATES = ["tafel.word_boxes", "tafel.word_rows", "tafel.word_moons"];
 
 export function generate(level) {
+  // Round 21: levels 8 and 9 (powers, roots, mental tricks) live in grade8.js.
+  if (level >= GRADE8_FIRST_LEVEL) return tafelProblem(level);
   let a;
   let b;
   if (level === 0) [a, b] = [randInt(1, 3), randInt(1, 5)];
@@ -172,6 +175,7 @@ export const render = typedAnswerGame({
   okIcon: "👽",
   badIcon: "🛸",
   tipKey: "tafel.why_tip",
+  tipFor: (problem) => problem.tip ?? null,
   generate,
   answer: (problem, api) => numberAnswer(problem, api, { before: hintNode(problem) }),
 });

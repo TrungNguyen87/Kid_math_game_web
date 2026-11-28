@@ -5,6 +5,118 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added (round 21 - levels 8 and 9 at secondary-school level, endless play and pause, the Boss Arena, a README page)
+
+The request: a child had finished every level (7) of every game - make all
+the levels harder, "for example grade 8 maths for all exercises"; the
+Flappy-Bird-like game should have unlimited play and a pause so a child can
+think about the answer; add a README page that explains the game; and add
+something new to keep him moving forward.
+
+**Levels 8 and 9 - "Professor" and "Genie" (US grade 8 / klas 2)**
+
+- Every maths, thinking, puzzle and arcade game now runs 0-9 (`MAX_LEVEL` 7 ->
+  9, `getMaxLevel(game)` is 7 only for the three reading and language games,
+  whose texts and word lists were not extended). A saved profile needs no
+  migration: a child on level 7 is simply no longer at the top, so mastering
+  7 pays its one-off bonus and 4 stars (it never could before) and levels on
+  into 8.
+- The content of the two new levels is in one file, `games/grade8.js`, and is
+  described game by game in the README. In short: powers, roots and mental
+  tricks; dividing fractions and mixed numbers; m²/ha/m³ and scientific
+  notation; successive and reverse percentages and interest on interest;
+  equations with x on both sides and **systems of two equations**;
+  **Pythagoras, cylinders, spheres**; inverse proportion, average speed,
+  working together; exponent laws and negative exponents; function machines
+  and tables of values in Logica Lab; primes past 100 and twin primes in
+  Getallenjacht; a six-digit Code Kraker; one-line recall in Bliksemronde and
+  the arcade games. The puzzle and thinking games climb too (bigger Rekendoku
+  with fewer clues, tables 4-13 and 5-15 with five in a row in Tafeltactiek,
+  break-even and profit-percentage questions in Pretparkbaas, taller Telduel
+  rules, four-fruit Weegpuzzels, longer calculator routes, a one-big-card
+  Getallenbouwer).
+- **Every wrong answer at these levels shows a worked solution built from that
+  question's own numbers** (`typedAnswerGame`'s existing `tipFor` hook), written
+  as arithmetic so it needs almost no translation:
+  `💡 Zo kan het: 47 × 53 = 50² − 3² = 2500 − 9 = 2491`.
+- New `levelIcon()` (⭐ / 🎓 / 🔬), a double border for levels 8-9 in the
+  picker, passport and tile pips, and a "your Legend level is mastered - level
+  8 is waiting" challenge on the home page.
+- Rewards: nothing already promised moved. The Legend items and the 3D
+  Champion still ask for level 7 (`LEGEND_LEVEL`, `allGamesAtLegend()`), and the
+  Champion's "every other reward unlocked" rule ignores everything added this
+  round (`since: 21`). New: five level-8/9 shop items, the Neon theme, a
+  **3D Genius** capstone (every game at its true top), seven boss trophies, and
+  five more star-road rewards. **47 badges** (+4: Professor, Genius,
+  Boss hunter, Boss champion). The star road grows from 200 to 600 stars
+  (level 7 is worth 4 stars, level 8 worth 5; a maths game now gives 25).
+
+**Endless play and a real pause (all four arcade games)**
+
+- Fladdervogel and Sprongheld are **endless by default** (`spec.endless`): no
+  question limit, the run ends on the last heart or *Stop*, a heart comes back
+  after 5 right answers in a row, the pace creeps up 0.8% per answer (at most
+  +30%), and the level is judged after every 12 answers (`adaptAfterRound`
+  per window) instead of once at the end - so a long run still levels the
+  child up and the next questions come from the new level. The 12-question
+  run is one tap away. An endless run records its best *window* for the
+  "arcade10" badge, so ten right answers out of forty cannot buy it.
+- **Pause**: a ⏸ button, **P** and **Esc**, in every arcade game. The field
+  stops, a light veil and a banner sit at the top so the question and every
+  answer on the field stay readable (a pause is for thinking), and resuming
+  counts **3-2-1** (a tap in the countdown never becomes a flap). A hidden tab
+  pauses itself (that already existed; it now uses the same path).
+
+**The Boss Arena** (`#/baas`, `bosses.js`, `pages/baas.js`): a boss for every
+level 3-9, each asking questions from that level mixed from the eight maths
+games (only what one number box can answer); the boss has 6 hit points, the
+child 3 hearts, no clock. A boss opens when any maths game reaches its level.
+The first win pays coins and a trophy once (`claimVictory`); a rematch is
+practice. Answers are logged through `settleAnswer` with no points and no
+level change.
+
+**A README page** (`#/readme`, `pages/readme.js`): eight sections - how to
+play, the levels 0-9, the arcade controls, puzzles, the Boss Arena, stars and
+coins, a section for parents, tips - in both languages. The repository README
+has the same material, and a "Professor & Genie" topic joined the Uitleg page.
+
+Everything else: `games/grade8.js`, `bosses.js`, `i18n-round21.js` (merged into
+`TRANSLATIONS`; 1672 keys per language, was 1485), two new SVGs
+(`rightTriangleSvg`, `cylinderSvg`), two colour themes, `web/sw.js` `PRECACHE`
++5 files (77).
+
+Tests: see "Verified" below. `test_round21.mjs` (54 tests) re-computes every
+answer from the **printed question** (an expression evaluator, regexes over the
+Dutch templates, substitution into the equations on the scales, a brute-force
+check that a level-9 system has exactly one integer solution), and covers the
+boss rules, the reward and badge rules, the arcade pace and the new copy. The
+older per-level tests now run at 0-9 (reading games at 0-7); eight tests that
+pinned "the top is 7" were rewritten for the new rule.
+
+Verified: `npm test` 313/313 (259 before; +54); `npm run lint`; `node --check`
+on every file under `web/js` and `sw.js`; `npm run check:precache` 77/77;
+`npm start` + `npm run test:smoke` clean ("OK - 35 routes", exit 0; the first
+full run found one real problem - my 3-2-1 probe assumed Fladdervogel's field
+width - fixed and re-run clean); `npm run test:pages` (35 routes under the Pages
+sub-path, stamped cache, offline reload); the workflow's `BUILD_ID` stamp and
+`check_precache.py` on a scratch copy of `web/` and `tools/`. Screenshots
+checked by eye at 390x844. Proved to fail without the code, then restored: 11
+unit-level mutations (Tafel root, successive-percentage formula, Pythagoras
+answer, a system's constant, first-win-only payout, the Champion's `since`
+rule, a level-by-tapping badge, the reading-game ceiling, the pace cap, the
+boss's "never the same game twice", the quadratic sequence - this last one
+survived at first and the test was strengthened) and two in the browser (a
+no-op pause, a missing 3-2-1).
+
+### Fixed (round 21)
+
+- `maxStarsPerGame()` on the star road page now takes the game's own top
+  (a reading game has 16 stars to give, not 25).
+- Tafeltactiek's board must hold every product of its factor range exactly
+  once in a full rectangle, so a new level cannot pick any range: 4-13 has 50
+  distinct products (10 x 5) and 5-15 has 60 (10 x 6) - the only ranges in the
+  6-9 column band that fit, found by search (see the session log).
+
 ### Added (round 20 - four thinking games for the high levels)
 
 The request: the arcade games (Fladdervogel and friends) only suit low-level

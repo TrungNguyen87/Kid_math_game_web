@@ -29,7 +29,7 @@ import {
   setLevel,
   state,
 } from "./state.js";
-import { getLevels, levelLabel } from "./ui-bits.js";
+import { getLevels, levelIcon, levelLabel } from "./ui-bits.js";
 import { starsForLevel } from "./starroad.js";
 import { getGameIllustration } from "./illustrations.js";
 import * as sound from "./sound.js";
@@ -78,7 +78,7 @@ export function levelPicker(gameKey, onChange) {
   const label = el("div.kmg-levelpicker-label", { text: t("common.choose_level") });
   const max = getMaxLevel(gameKey);
   const levels = getLevels(gameKey);
-  // One column per level, so all eight levels (0-7) sit on one row.
+  // One column per level, so every level (0-9) sits on one row.
   const row = el("div.kmg-levelrow", { style: { "--kmg-levels": String(levels.length) } });
   const badge = el("div.kmg-level-badge");
   const nudge = el("div.kmg-practice-nudge", { role: "status", hidden: true });
@@ -106,7 +106,7 @@ export function levelPicker(gameKey, onChange) {
     });
     // The groep 8 levels carry a mortarboard instead of the star; their
     // label already says "(groep 8)".
-    badge.textContent = `${current >= GROEP8_LEVEL ? "🎓" : "⭐"} ${t("common.level")} ${current}/${max} — ${levelLabel(current)}`;
+    badge.textContent = `${levelIcon(current)} ${t("common.level")} ${current}/${max} — ${levelLabel(current)}`;
     // The badge pops once when the level actually changed and then sits
     // still: a badge that bounced on every repaint would stop meaning
     // "you levelled up".
@@ -139,7 +139,7 @@ export function levelPicker(gameKey, onChange) {
 
   for (const level of levels) {
     row.append(
-      el(`button.kmg-levelbtn${level >= GROEP8_LEVEL ? ".is-groep8" : ""}`, {
+      el(`button.kmg-levelbtn${level >= GROEP8_LEVEL ? ".is-groep8" : ""}${level >= 8 ? ".is-prof" : ""}`, {
         type: "button",
         text: String(level),
         dataset: { level },

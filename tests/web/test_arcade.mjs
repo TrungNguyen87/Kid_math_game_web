@@ -23,7 +23,7 @@ const toren = await import("../../web/js/games/toren.js");
 const kart = await import("../../web/js/games/kart.js");
 
 const DT = 1 / 60;
-const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7];
+const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 /** A fixed question with the answer at `index` (0 top/left .. 2). */
 const fixedQuestion = (index) => () => {
@@ -90,10 +90,31 @@ test("arcade questions always have three distinct, short options including the a
   setLanguage("nl");
 });
 
+/**
+ * An independent evaluator for the one-line sums of levels 8-9 (powers, roots,
+ * negative numbers, brackets): turns the printed text back into arithmetic
+ * rather than trusting the generator's own answer.
+ */
+function evaluate(text) {
+  const SUP = { "⁰": 0, "¹": 1, "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9 };
+  const js = text
+    .replace(/ = \?$/, "")
+    .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (run) => `**${[...run].map((ch) => SUP[ch]).join("")}`)
+    .replace(/√(\d+)/g, "Math.sqrt($1)")
+    .replace(/×/g, "*")
+    .replace(/−/g, "-");
+  // eslint-disable-next-line no-new-func
+  return Function(`"use strict"; return (${js});`)();
+}
+
 test("sums mode asks the Bliksemronde facts and the answer is really right", () => {
   for (const level of LEVELS) {
     for (let i = 0; i < 200; i++) {
       const q = arcade.arcadeQuestion(level, "sums", "nl");
+      if (level >= 8) {
+        assert.equal(String(evaluate(q.text)), q.answer, `level ${level}: ${q.text}`);
+        continue;
+      }
       const m = q.text.match(/^(\d+) ([+−×:]) (\d+) = \?$/);
       assert.ok(m, q.text);
       const [a, op, b] = [Number(m[1]), m[2], Number(m[3])];
@@ -282,7 +303,7 @@ test("Lavatoren: a child who takes 60% of the reading budget on every floor reac
 });
 
 test("Lavatoren: the reading budget shrinks with the level, and the lava rises one floor per budget", () => {
-  for (let level = 1; level <= 7; level++) assert.ok(toren.readingBudget(level) < toren.readingBudget(level - 1));
+  for (let level = 1; level <= 9; level++) assert.ok(toren.readingBudget(level) < toren.readingBudget(level - 1));
   for (const level of LEVELS) {
     assert.ok(Math.abs(toren.lavaSpeedFor(level) * toren.readingBudget(level) - toren.FLOOR_H) < 1e-9);
   }

@@ -20,6 +20,10 @@ export const NAV = [
   // The star road (round 19): what mastering levels has earned, and what the
   // next level up is worth. Not a game either.
   { path: "sterrenpad", key: "nav.sterrenpad", icon: "🌟", group: "start", load: () => import("./pages/sterrenpad.js") },
+  // Round 21: a boss for every level from 3 to 9, and the page that explains
+  // the whole game. Neither is a levelled game, so no `game` key.
+  { path: "baas", key: "nav.baas", icon: "🐲", group: "start", load: () => import("./pages/baas.js") },
+  { path: "readme", key: "nav.readme", icon: "📘", group: "start", load: () => import("./pages/readme.js") },
 
   // Arithmetic games, in the order a school year meets them.
   { path: "tafel", key: "nav.tafel", icon: "✖️", group: "reken", game: "tafel", load: () => import("./games/tafel.js") },

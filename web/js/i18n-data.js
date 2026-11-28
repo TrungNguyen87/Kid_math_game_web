@@ -2988,3 +2988,10 @@ export const TRANSLATIONS = {
     "uitleg.body_denk": "**Count Duel** — whoever says the target number wins.\n* **Think backwards from the end:** which number must you say so the other player can no longer win?\n* **The safe numbers are always the same distance apart:** biggest step + 1. May you add 1 to 10? Then they are 11 apart.\n* **Divide the target by (biggest step + 1):** the remainder is your first number. Remainder 0? Let the computer start.\n\n**Balance Puzzles** — every scale is in balance.\n* **First find a scale with just one kind of fruit** and work out its weight.\n* **Swap** what you know for weight and move on to the next scale.\n* Does it say '🍎 = 🍌🍌'? Then in another scale you may **swap** every 🍎 for 🍌🍌.\n\n**Broken Calculator** — reach the target with as few presses as possible.\n* **Work backwards:** which key brought you to the target?\n* **In reverse:** you undo +9 with −9, and ×2 with ÷2.\n\n**Number Builder** — build the target from your cards.\n* Look for **handy numbers**: 24 = 3 × 8 = 4 × 6 = 30 − 6.\n* **Brackets decide what goes first:** (6 − 3) × 8 = 24, but 6 − 3 × 8 is something very different."
   }
 };
+
+// Round 21: the new levels, the endless/pause arcade, the Boss Arena and the
+// README page keep their copy in one file (i18n-round21.js), merged here.
+// Later assignments win, so a key defined there replaces an older one.
+import { ROUND21 } from "./i18n-round21.js";
+Object.assign(TRANSLATIONS.nl, ROUND21.nl);
+Object.assign(TRANSLATIONS.en, ROUND21.en);

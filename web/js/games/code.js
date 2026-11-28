@@ -36,6 +36,9 @@ export const LEVEL_RULES = {
   // Groep 8 (round 18): all nine digits, then a five-digit code.
   6: [4, 9, 10, true],
   7: [5, 9, 12, true],
+  // Round 21: fewer guesses for the same five digits, then a six-digit code.
+  8: [5, 9, 10, true],
+  9: [6, 9, 12, true],
 };
 
 /**

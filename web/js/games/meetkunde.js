@@ -8,8 +8,9 @@
  */
 import { getLanguage, t } from "../i18n.js";
 import { choice, coinFlip, randInt, range } from "../rng.js";
-import { circleSvg, cuboidSvg, rectangleSvg, triangleSvg } from "../visuals.js";
+import { circleSvg, cuboidSvg, cylinderSvg, rectangleSvg, rightTriangleSvg, triangleSvg } from "../visuals.js";
 import { formatDecimal, typedAnswerGame } from "./common.js";
+import { GRADE8_FIRST_LEVEL, meetkundeProblemGrade8 } from "./grade8.js";
 
 /** The value of pi groep 8 works with. */
 export const PI = 3.14;
@@ -18,6 +19,7 @@ const GAME_KEY = "meetkunde";
 const UNIT = "cm";
 
 export function generate(level) {
+  if (level >= GRADE8_FIRST_LEVEL) return meetkundeProblemGrade8(level);
   if (level >= 6) return groep8Problem(level);
   let text;
   let answer;
@@ -184,6 +186,8 @@ function visuals(problem) {
   if (v.kind === "rect") return [rectangleSvg(v.w, v.h, { unit: UNIT })];
   if (v.kind === "triangle") return [triangleSvg(v.base, v.height, { unit: UNIT })];
   if (v.kind === "cuboid") return [cuboidSvg(v.l, v.w, v.h, { unit: UNIT })];
+  if (v.kind === "pyth") return [rightTriangleSvg(v.a, v.b, v.c, { unit: UNIT, unknown: v.unknown })];
+  if (v.kind === "cylinder") return [cylinderSvg(v.r, v.h, { unit: UNIT })];
   // A compound shape is shown as its two rectangles side by side, which is
   // exactly the decomposition the question is asking the child to make.
   return [rectangleSvg(v.w1, v.h, { unit: UNIT }), rectangleSvg(v.w2, v.h, { unit: UNIT })];
@@ -196,6 +200,7 @@ export const render = typedAnswerGame({
   okIcon: "🏛️",
   badIcon: "🧱",
   tipKey: "meetkunde.why_tip",
+  tipFor: (problem) => problem.tip ?? null,
   generate,
   visuals,
 });

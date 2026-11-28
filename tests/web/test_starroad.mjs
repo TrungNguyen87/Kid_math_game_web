@@ -87,9 +87,10 @@ function levelDown(game) {
 // Stars
 // ---------------------------------------------------------------------------
 
-test("a level is worth more stars the higher it is: 1, 1, 2, 2, 3, 3, 4", () => {
-  assert.deepEqual([0, 1, 2, 3, 4, 5, 6].map(road.starsForLevel), [1, 1, 2, 2, 3, 3, 4]);
-  assert.equal(road.maxStarsPerGame(), 16, "levels 0-6 of one game; the top level 7 is never 'mastered'");
+test("a level is worth more stars the higher it is: 1, 1, 2, 2, 3, 3, 4, 4, 5", () => {
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 8].map(road.starsForLevel), [1, 1, 2, 2, 3, 3, 4, 4, 5]);
+  assert.equal(road.maxStarsPerGame(), 25, "levels 0-8 of one game; the top level 9 is never 'mastered'");
+  assert.equal(road.maxStarsPerGame(7), 16, "a reading game: levels 0-6 (its top is 7)");
 });
 
 test("mastering a level adds its stars once; replaying, sliding down and climbing back add nothing", () => {

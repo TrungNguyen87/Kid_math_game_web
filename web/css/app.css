@@ -4598,6 +4598,25 @@ button.kmg-chip:hover {
   }
 }
 
+/* --- Round 21: levels 8 and 9 look different from the groep 8 ones ------------------ */
+.kmg-levelbtn.is-prof:not(.is-current):not(.is-cleared) {
+  border-style: double;
+  border-width: 3px;
+  border-color: var(--orange-dark);
+}
+.kmg-tile-pip.is-prof:not(.is-cleared):not(.is-current) {
+  background: repeating-linear-gradient(90deg, var(--orange-dark) 0 2px, transparent 2px 4px);
+  opacity: 0.6;
+}
+.kmg-passport thead th.is-prof {
+  color: var(--orange-dark);
+}
+.kmg-tier-boss {
+  background: linear-gradient(90deg, #ef5350, #ab47bc);
+  border-color: #6a1b9a;
+  color: #fff;
+}
+
 /* --- the star road's own colour theme: Noorderlicht / Northern Lights ------------- */
 
 :root[data-theme="aurora"] {
@@ -4623,6 +4642,62 @@ button.kmg-chip:hover {
     --surface-2: #1d3440;
     --border: #2f4f5c;
     --amber-soft: #3a1f2e;
+  }
+}
+
+/* --- Round 21: the Neon and Starlight themes (secondary-school levels / star road) --- */
+
+:root[data-theme="neon"] {
+  --orange: #aa00ff;
+  --orange-dark: #6200ea;
+  --amber: #00bcd4;
+  --wash-a: rgba(213, 0, 249, 0.18);
+  --wash-b: rgba(0, 229, 255, 0.16);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="neon"] {
+    --bg: #faf3ff;
+    --surface-2: #f1e4fb;
+    --border: #dcc3f0;
+    --amber-soft: #dff8fc;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="neon"] {
+    --orange: #e040fb;
+    --orange-dark: #ce93d8;
+    --bg: #130b1f;
+    --surface: #1d1230;
+    --surface-2: #281a42;
+    --border: #44306b;
+    --amber-soft: #11323a;
+  }
+}
+
+:root[data-theme="starlight"] {
+  --orange: #6a1b9a;
+  --orange-dark: #4a148c;
+  --amber: #ffb300;
+  --wash-a: rgba(106, 27, 154, 0.18);
+  --wash-b: rgba(255, 215, 64, 0.2);
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="starlight"] {
+    --bg: #fbf7ff;
+    --surface-2: #f3eaf9;
+    --border: #e0cdee;
+    --amber-soft: #fff6d6;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="starlight"] {
+    --orange: #b388ff;
+    --orange-dark: #d1b3ff;
+    --bg: #0e0b1a;
+    --surface: #17132b;
+    --surface-2: #211b3d;
+    --border: #3b3266;
+    --amber-soft: #3a2f0c;
   }
 }
 
@@ -5109,4 +5184,91 @@ button.kmg-chip:hover {
   font-size: 1.5rem;
   font-weight: 800;
   overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   Round 21: Boss Arena, the README page, the arcade pause button
+   ========================================================================== */
+
+.kmg-boss-progress {
+  font-weight: 700;
+  margin: 0.4rem 0 0.8rem;
+}
+.kmg-boss-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+  gap: 0.8rem;
+}
+.kmg-boss-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.4rem;
+}
+.kmg-boss-card.is-locked {
+  opacity: 0.6;
+}
+.kmg-boss-card.is-beaten {
+  border-color: var(--green);
+}
+.kmg-boss-card.is-suggested {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px var(--amber-soft);
+}
+.kmg-boss-emoji {
+  font-size: 3rem;
+  line-height: 1;
+}
+.kmg-boss-emoji.is-hit {
+  filter: drop-shadow(0 0 6px var(--orange));
+}
+.kmg-boss-tag {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--orange-dark);
+}
+.kmg-boss-state {
+  font-weight: 800;
+  color: var(--green);
+}
+.kmg-boss-stats {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 0.8rem;
+}
+.kmg-boss-face {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.kmg-boss-face > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+.kmg-boss-hp,
+.kmg-boss-hearts {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.kmg-boss-feedback {
+  margin-top: 0.8rem;
+}
+@media (prefers-color-scheme: dark) {
+  .kmg-boss-card.is-suggested {
+    box-shadow: 0 0 0 3px rgba(255, 179, 0, 0.25);
+  }
+}
+.kmg-readme .kmg-actions {
+  margin-top: 1rem;
+}
+.kmg-arcade-pause {
+  min-width: 7.5rem;
+}
+.kmg-arcade-pause[data-paused="true"] {
+  border-color: var(--orange);
+  color: var(--orange-dark);
 }

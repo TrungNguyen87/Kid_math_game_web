@@ -406,6 +406,7 @@ export function draw(ctx, world, colors) {
 export const render = arcadeGame({
   gameKey: GAME_KEY,
   emoji: "🦸",
+  endless: true,
   width: WIDTH,
   height: HEIGHT,
   maxWidth: 720,

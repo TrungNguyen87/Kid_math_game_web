@@ -756,3 +756,47 @@ export function countdownRingSvg(remaining, total, { size = 108 } = {}) {
     <text x="${size / 2}" y="${size / 2 + 9}" text-anchor="middle" font-size="26" font-weight="bold" fill="#5d4037">${Math.ceil(remaining)}</text>
   </svg>`;
 }
+
+
+/**
+ * A right triangle with its three sides labelled, one of them "?" - for the
+ * secondary-school Pythagoras questions (round 21). Static: no animation, so
+ * nothing about it can be mid-way when a child reads it.
+ */
+export function rightTriangleSvg(a, b, c, { unit = "", unknown = "c", width = 260, height = 190 } = {}) {
+  const id = uid();
+  const pad = 36;
+  const scale = Math.min((width - 2 * pad) / Math.max(a, 1), (height - 2 * pad) / Math.max(b, 1));
+  const w = a * scale;
+  const h = b * scale;
+  const x0 = (width - w) / 2;
+  const y0 = (height + h) / 2 - 6;
+  const label = (value, isUnknown) => (isUnknown ? "?" : `${value}${unit ? ` ${unit}` : ""}`);
+  const sq = Math.min(14, w / 4, h / 4);
+  return `<svg id="${id}" class="kmg-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${a}, ${b}, ${c}">
+    <polygon points="${f1(x0)},${f1(y0)} ${f1(x0 + w)},${f1(y0)} ${f1(x0)},${f1(y0 - h)}" fill="${FILL}" fill-opacity="0.55" stroke="${STROKE}" stroke-width="3" stroke-linejoin="round"/>
+    <polyline points="${f1(x0 + sq)},${f1(y0)} ${f1(x0 + sq)},${f1(y0 - sq)} ${f1(x0)},${f1(y0 - sq)}" fill="none" stroke="${STROKE}" stroke-width="2"/>
+    <text x="${f1(x0 + w / 2)}" y="${f1(y0 + 20)}" text-anchor="middle" font-size="15" font-weight="bold" fill="${unknown === "a" ? DANGER : STROKE}">${label(a, unknown === "a")}</text>
+    <text x="${f1(x0 - 8)}" y="${f1(y0 - h / 2)}" text-anchor="end" font-size="15" font-weight="bold" fill="${unknown === "b" ? DANGER : STROKE}">${label(b, unknown === "b")}</text>
+    <text x="${f1(x0 + w / 2 + 10)}" y="${f1(y0 - h / 2 - 8)}" text-anchor="start" font-size="15" font-weight="bold" fill="${unknown === "c" ? DANGER : STROKE}">${label(c, unknown === "c")}</text>
+  </svg>`;
+}
+
+/** A cylinder with its radius and height labelled (round 21). */
+export function cylinderSvg(r, h, { unit = "", width = 220, height = 210 } = {}) {
+  const id = uid();
+  const cx = width / 2;
+  const rx = 52;
+  const ry = 16;
+  const top = 44;
+  const bottom = height - 40;
+  const tag = (v) => `${v}${unit ? ` ${unit}` : ""}`;
+  return `<svg id="${id}" class="kmg-svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="r = ${r}, h = ${h}">
+    <path d="M ${cx - rx} ${top} L ${cx - rx} ${bottom} A ${rx} ${ry} 0 0 0 ${cx + rx} ${bottom} L ${cx + rx} ${top}" fill="${FILL}" fill-opacity="0.55" stroke="${STROKE}" stroke-width="3"/>
+    <ellipse cx="${cx}" cy="${top}" rx="${rx}" ry="${ry}" fill="${EMPTY}" stroke="${STROKE}" stroke-width="3"/>
+    <line x1="${cx}" y1="${top}" x2="${cx + rx}" y2="${top}" stroke="${ACCENT2}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${top}" r="3" fill="${STROKE}"/>
+    <text x="${cx + rx / 2}" y="${top - 6}" text-anchor="middle" font-size="14" font-weight="bold" fill="${STROKE}">r = ${tag(r)}</text>
+    <text x="${cx + rx + 12}" y="${(top + bottom) / 2}" text-anchor="start" font-size="14" font-weight="bold" fill="${STROKE}">h = ${tag(h)}</text>
+  </svg>`;
+}

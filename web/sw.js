@@ -35,6 +35,8 @@ const PRECACHE = [
   "./js/markdown.js",
   "./js/i18n.js",
   "./js/i18n-data.js",
+  "./js/i18n-round21.js",
+  "./js/bosses.js",
   "./js/state.js",
   "./js/badges.js",
   "./js/rewards.js",
@@ -85,6 +87,7 @@ const PRECACHE = [
   "./js/games/weeg.js",
   "./js/games/machine.js",
   "./js/games/bouw.js",
+  "./js/games/grade8.js",
 
   "./js/pages/home.js",
   "./js/pages/uitleg.js",
@@ -93,6 +96,8 @@ const PRECACHE = [
   "./js/pages/compete.js",
   "./js/pages/leerhapjes.js",
   "./js/pages/sterrenpad.js",
+  "./js/pages/baas.js",
+  "./js/pages/readme.js",
 
   "./icons/icon.svg",
   "./icons/icon-maskable.svg",

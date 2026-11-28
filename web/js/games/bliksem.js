@@ -22,6 +22,7 @@ import { adaptAfterRound, settleAnswer } from "../gameflow.js";
 import { climbInvite, gameShell, recordedCaption, statRow } from "../ui.js";
 import { bigCelebration, confetti, floatPoints } from "../fx.js";
 import * as sound from "../sound.js";
+import { GRADE8_FIRST_LEVEL, fastProblem } from "./grade8.js";
 
 const GAME_KEY = "bliksem";
 const ROUND_SECONDS = 60;
@@ -48,6 +49,8 @@ function operands(level) {
 }
 
 export function generateProblem(level) {
+  // Round 21: levels 8 and 9 are one-line recall of the secondary-school ideas.
+  if (level >= GRADE8_FIRST_LEVEL) return fastProblem(level);
   let [a, b, ops] = operands(level);
   const op = choice(ops);
   let answer;

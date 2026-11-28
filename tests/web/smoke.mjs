@@ -66,6 +66,8 @@ const ROUTES = [
   "rekenmachine",
   "getallenbouwer",
   "sterrenpad",
+  "baas",
+  "readme",
   "compete",
   "rewards",
   "uitleg",
@@ -375,10 +377,12 @@ const tileTexts = await page.$$eval(".kmg-tile", (tiles) => tiles.map((tile) => 
 const nullTile = tileTexts.find((text) => /null|undefined|NaN/.test(text));
 if (nullTile) note("home:tiles", `a game tile renders junk text: "${nullTile.trim()}"`);
 const tafelMeta = await page.locator('.kmg-tile[href="#/tafel"] .kmg-tile-meta').textContent();
-if (!/\/7\b/.test(tafelMeta)) note("home:tiles", `Tafel Monster's tile should count levels out of 7, shows "${tafelMeta}"`);
+if (!/\/9\b/.test(tafelMeta)) note("home:tiles", `Tafel Monster's tile should count levels out of 9, shows "${tafelMeta}"`);
 // One pip per level, the mastered ones filled: rewards:earn mastered 0 and 1.
 const tafelPips = await page.$$eval('.kmg-tile[href="#/tafel"] .kmg-tile-pip', (pips) => pips.map((p) => p.className));
-if (tafelPips.length !== 8) note("home:tiles", `Tafel Monster's tile should show 8 level pips, shows ${tafelPips.length}`);
+if (tafelPips.length !== 10) note("home:tiles", `Tafel Monster's tile should show 10 level pips, shows ${tafelPips.length}`);
+const lezenPips = await page.$$eval('.kmg-tile[href="#/lezen"] .kmg-tile-pip', (pips) => pips.length);
+if (lezenPips !== 8) note("home:tiles", `a reading game stops at level 7: its tile should show 8 pips, shows ${lezenPips}`);
 if (tafelPips.filter((c) => c.includes("is-cleared")).length !== 2) {
   note("home:tiles", `Tafel Monster's tile should show levels 0 and 1 as mastered: ${JSON.stringify(tafelPips)}`);
 }
@@ -1058,7 +1062,7 @@ currentRoute = "arcade:desktop";
   if (frameA === frameB) note(currentRoute, "the Sprongheld canvas did not change in half a second");
   const question = (await page.locator(".kmg-arcade-question .kmg-question-text").textContent())?.trim();
   if (!question || /undefined|NaN/.test(question)) note(currentRoute, `bad arcade question: "${question}"`);
-  await page.locator(".kmg-arcade .kmg-btn-ghost").click(); // Stop
+  await page.locator(".kmg-arcade .kmg-arcade-stop").click(); // Stop
   await page.waitForSelector(".kmg-arcade .kmg-stats", { timeout: 4000 }).catch(() => note(currentRoute, "stopping did not show the results"));
   // Start a new run and leave in the middle of it.
   await page.locator(".kmg-arcade .kmg-btn-primary").first().click();
@@ -1153,7 +1157,7 @@ currentRoute = "round19:arcade";
   }
   const towerQuestion = (await page.locator(".kmg-arcade-question .kmg-question-text").textContent())?.trim();
   if (!towerQuestion || /undefined|NaN/.test(towerQuestion)) note(currentRoute, `bad Lavatoren question: "${towerQuestion}"`);
-  await page.locator(".kmg-arcade .kmg-btn-ghost").click(); // Stop
+  await page.locator(".kmg-arcade .kmg-arcade-stop").click(); // Stop
   await page.waitForSelector(".kmg-arcade-result", { timeout: 4000 }).catch(() => note(currentRoute, "Lavatoren showed no result line"));
   const towerResult = await page.locator(".kmg-arcade-result").textContent().catch(() => "");
 
@@ -1166,7 +1170,7 @@ currentRoute = "round19:arcade";
   if (!gatePassed) note(currentRoute, "Turbokart answered no gate in 15 seconds");
   const place = await page.locator(".kmg-arcade-stat-extra").textContent().catch(() => "");
   if (!/🏁 [1-4]\/4/.test(place)) note(currentRoute, `Turbokart's HUD should show the place, shows "${place}"`);
-  await page.locator(".kmg-arcade .kmg-btn-ghost").click();
+  await page.locator(".kmg-arcade .kmg-arcade-stop").click();
   await page.waitForSelector(".kmg-arcade-result", { timeout: 4000 }).catch(() => note(currentRoute, "Turbokart showed no result line"));
   const kartResult = await page.locator(".kmg-arcade-result .kmg-banner-icon").textContent().catch(() => "");
   if (!/[🥇🥈🥉🏁]/u.test(kartResult)) note(currentRoute, `Turbokart's result should carry a medal, has "${kartResult}"`);
@@ -1766,6 +1770,326 @@ currentRoute = "round20:thinking";
   if ((await sideways()) > 1) note(currentRoute, `the card game at level 7 scrolls sideways on a phone by ${await sideways()}px`);
   if (shotDir) await p.screenshot({ path: path.join(shotDir, "getallenbouwer-l7.png"), fullPage: true });
   console.log(`  getallenbouwer: a refused subtraction explained itself, a hinted build stayed, a clean build mastered level 0, level 7 fits a phone`);
+  await ctx.close();
+}
+
+
+// --- round 21: levels 8 and 9, endless + pause, the Boss Arena, the README --------
+
+currentRoute = "round21:levels";
+{
+  // Every maths game at the two new levels on a small phone: the picker still
+  // fits on one row with ten levels, the question reads cleanly, a right
+  // answer is accepted, a wrong one shows a worked solution.
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage();
+  p.on("pageerror", (error) => note(currentRoute, `page error: ${error.message}`));
+  p.on("console", (message) => {
+    if (message.type() === "error") note(currentRoute, `console error: ${message.text()}`);
+  });
+  const sideways = () => p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const SUP = { "⁰": 0, "¹": 1, "²": 2, "³": 3, "⁴": 4, "⁵": 5, "⁶": 6, "⁷": 7, "⁸": 8, "⁹": 9 };
+
+  for (const route of ["tafel", "breuken", "meten", "procenten", "algebra", "meetkunde", "verhoudingen", "getallen", "logica", "bliksemronde"]) {
+    await p.goto(`${baseUrl}/#/${route}`, { waitUntil: "networkidle" });
+    await p.waitForSelector(".kmg-levelrow .kmg-levelbtn");
+    const buttons = await p.locator(".kmg-levelrow .kmg-levelbtn").count();
+    if (buttons !== 10) note(currentRoute, `${route}: the picker should have ten levels, has ${buttons}`);
+    const rows = await p.$$eval(".kmg-levelrow .kmg-levelbtn", (els) => new Set(els.map((b) => b.offsetTop)).size);
+    if (rows !== 1) note(currentRoute, `${route}: the ten-level picker wraps onto ${rows} rows at 360px`);
+    const tooSmall = await p.$$eval(".kmg-levelrow .kmg-levelbtn", (els) => els.filter((b) => b.getBoundingClientRect().width < 24).length);
+    if (tooSmall) note(currentRoute, `${route}: ${tooSmall} level buttons are narrower than 24px at 360px`);
+    for (const level of [8, 9]) {
+      await p.locator(`.kmg-levelbtn[data-level="${level}"]`).click();
+      await p.waitForTimeout(200);
+      const badge = (await p.locator(".kmg-level-badge").textContent())?.trim() ?? "";
+      if (!badge.includes("🔬") || !new RegExp(`${level}/9`).test(badge)) note(currentRoute, `${route} L${level}: level badge reads "${badge}"`);
+      if (route === "bliksemronde") continue; // a timed round: nothing to read until it starts
+      const text = ((await p.locator(".kmg-question-text").first().textContent().catch(() => "")) ?? "").trim() || ((await p.locator(".kmg-question").first().textContent()) ?? "").trim();
+      if (!text || /undefined|NaN|\{|g8\./.test(text)) note(currentRoute, `${route} L${level}: bad question "${text}"`);
+      if ((await sideways()) > 1) note(currentRoute, `${route} L${level}: scrolls sideways by ${await sideways()}px`);
+    }
+  }
+
+  // Tafel Monster level 8: solve the printed expression independently, then answer wrongly.
+  await p.goto(`${baseUrl}/#/tafel`, { waitUntil: "networkidle" });
+  await p.locator('.kmg-levelbtn[data-level="8"]').click();
+  await p.waitForSelector(".kmg-numinput");
+  const solve = await p.evaluate((SUPDIGITS) => {
+    const text = document.querySelector(".kmg-question-text").textContent.trim();
+    const expr = text.replace(/^Hoeveel is /, "").replace(/\?$/, "");
+    const js = expr
+      .replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹]+)/g, (run) => `**${[...run].map((ch) => SUPDIGITS[ch]).join("")}`)
+      .replace(/∛(\d+)/g, "Math.cbrt($1)")
+      .replace(/√(\d+)/g, "Math.sqrt($1)")
+      .replace(/×/g, "*")
+      .replace(/÷/g, "/")
+      .replace(/−/g, "-");
+    return { text, value: Function(`"use strict"; return (${js});`)() };
+  }, SUP);
+  await p.locator(".kmg-numinput").fill(String(solve.value));
+  await p.locator(".kmg-actionbar .kmg-btn-primary, .kmg-check").first().click().catch(async () => p.keyboard.press("Enter"));
+  const ok = await p.waitForSelector(".kmg-banner-ok", { timeout: 4000 }).then(() => true).catch(() => false);
+  if (!ok) note(currentRoute, `tafel L8: "${solve.text}" = ${solve.value} was not accepted`);
+  await p.waitForTimeout(1900); // the auto-advance after a right answer
+  await p.waitForSelector(".kmg-numinput");
+  await p.locator(".kmg-numinput").fill("1");
+  await p.keyboard.press("Enter");
+  const tipText = await p.waitForSelector(".kmg-banner-tip", { timeout: 4000 }).then((el) => el.textContent()).catch(() => "");
+  if (!/^💡 Zo kan het:/.test((tipText ?? "").trim())) note(currentRoute, `tafel L8: a wrong answer should show the worked solution, shows "${tipText}"`);
+  if (shotDir) await p.screenshot({ path: path.join(shotDir, "tafel-l8-wrong-360.png"), fullPage: true });
+
+  // Mastering level 7 (three right answers) levels a child into 8 - they are no longer "at the top".
+  await p.evaluate(async () => {
+    const s = await import("./js/state.js");
+    s.setLevel("algebra", 7);
+  });
+  const cleared = await p.evaluate(async () => {
+    const s = await import("./js/state.js");
+    for (let i = 0; i < 3; i++) s.registerAttempt("algebra", true);
+    return { level: s.getLevel("algebra"), cleared: s.isLevelCleared("algebra", 7), stars: (await import("./js/starroad.js")).totalStars() };
+  });
+  if (cleared.level !== 8 || !cleared.cleared || cleared.stars < 4) note(currentRoute, `mastering level 7 should reach 8 with 4 stars: ${JSON.stringify(cleared)}`);
+
+  // The English page: the same two levels read cleanly.
+  await p.evaluate(() => localStorage.setItem("kmg.language", "en"));
+  await p.goto(`${baseUrl}/#/procenten`, { waitUntil: "networkidle" });
+  await p.reload({ waitUntil: "networkidle" });
+  await p.locator('.kmg-levelbtn[data-level="9"]').click();
+  await p.waitForTimeout(250);
+  const english = ((await p.locator(".kmg-question").first().textContent()) ?? "").trim();
+  if (!english || /undefined|NaN|\{/.test(english) || /[a-z]+\.[a-z_]+/.test(english.replace(/\d+\.\d+/g, ""))) note(currentRoute, `procenten L9 (EN): bad question "${english}"`);
+  await p.evaluate(() => localStorage.setItem("kmg.language", "nl"));
+  console.log(`  round 21 levels: ten-level picker on one row at 360px, eight maths games + logic at levels 8-9 read cleanly, a wrong answer shows its worked solution, mastering 7 reaches 8`);
+  await ctx.close();
+}
+
+currentRoute = "round21:arcade";
+{
+  // Endless play and pause, on a phone.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await ctx.addInitScript(() => localStorage.removeItem("kmg.arcade.run"));
+  const p = await ctx.newPage();
+  p.on("pageerror", (error) => note(currentRoute, `page error: ${error.message}`));
+  p.on("console", (message) => {
+    if (message.type() === "error") note(currentRoute, `console error: ${message.text()}`);
+  });
+  const frame = () => p.locator(".kmg-arcade-canvas").evaluate((c) => c.toDataURL());
+
+  for (const route of ["fladdervogel", "sprongheld"]) {
+    await p.goto(`${baseUrl}/#/${route}`, { waitUntil: "networkidle" });
+    // Endless is the default, and can be switched to the short run.
+    const active = await p.locator(".kmg-arcade-runtypes .is-active").getAttribute("data-run");
+    if (active !== "endless") note(currentRoute, `${route}: endless should be the default run, active is ${active}`);
+    await p.locator(".kmg-arcade-runtypes [data-run='fixed']").click();
+    await p.locator(".kmg-arcade .kmg-btn-big").click();
+    await p.keyboard.press("Space");
+    await p.waitForTimeout(300);
+    const fixedHud = (await p.locator(".kmg-arcade-stats").textContent()) ?? "";
+    if (!/✅ 0\/12/.test(fixedHud)) note(currentRoute, `${route}: a 12-question run shows "✅ 0/12", HUD says "${fixedHud}"`);
+    await p.locator(".kmg-arcade-stop").click();
+    await p.waitForSelector(".kmg-arcade .kmg-stats");
+    await p.locator(".kmg-arcade .kmg-btn-ghost").last().click(); // back to the start screen
+    await p.locator(".kmg-arcade-runtypes [data-run='endless']").click();
+    await p.locator(".kmg-arcade .kmg-btn-big").click();
+    await p.keyboard.press("Space");
+    await p.waitForTimeout(300);
+    const endlessHud = (await p.locator(".kmg-arcade-stats").textContent()) ?? "";
+    if (!/✅ 0(?!\/)/.test(endlessHud)) note(currentRoute, `${route}: an endless run shows "✅ 0" with no limit, HUD says "${endlessHud}"`);
+
+    // Pause: the world stands still, the question stays readable, resume counts 3-2-1.
+    const live = [await frame()];
+    await p.waitForTimeout(260);
+    live.push(await frame());
+    if (live[0] === live[1]) note(currentRoute, `${route}: the playfield is not animating before the pause`);
+    const question = (await p.locator(".kmg-arcade-question .kmg-question-text").textContent())?.trim();
+    await p.locator(".kmg-arcade-pause").click();
+    if ((await p.locator(".kmg-arcade-pause").getAttribute("data-paused")) !== "true") note(currentRoute, `${route}: the pause button did not report paused`);
+    await p.waitForTimeout(150);
+    const frozenA = await frame();
+    await p.waitForTimeout(700);
+    const frozenB = await frame();
+    if (frozenA !== frozenB) note(currentRoute, `${route}: the playfield moved while paused`);
+    if ((await p.locator(".kmg-arcade-question .kmg-question-text").textContent())?.trim() !== question) note(currentRoute, `${route}: the question changed while paused`);
+    if (!/▶/.test((await p.locator(".kmg-arcade-pause").textContent()) ?? "")) note(currentRoute, `${route}: the pause button should now offer to resume`);
+    if (shotDir) await p.screenshot({ path: path.join(shotDir, `arcade-${route}-paused.png`) });
+
+    // A tap on the paused canvas must not flap: it only resumes (3-2-1).
+    await p.locator(".kmg-arcade-pause").click();
+    if ((await p.locator(".kmg-arcade-pause").getAttribute("data-paused")) !== "false") note(currentRoute, `${route}: resume did not clear the paused state`);
+    // The 3-2-1 draws a dark disc at the top of the field (and nothing moves under it).
+    const worldWidth = route === "sprongheld" ? (await p.evaluate(async () => (await import("./js/games/sprong.js")).WIDTH)) : 360;
+    const probe = () =>
+      p.locator(".kmg-arcade-canvas").evaluate((cv, w) => {
+        // The disc is centred at (w/2, 70) with radius 34 in world units; sample inside it, beside the digit.
+        const k = cv.width / w;
+        const d = cv.getContext("2d").getImageData(Math.round((w / 2 + 26) * k), Math.round(70 * k), 1, 1).data;
+        return d[0] + d[1] + d[2];
+      }, worldWidth);
+    await p.waitForTimeout(300);
+    if ((await probe()) > 400) note(currentRoute, `${route}: no 3-2-1 disc is drawn after resuming`);
+    await p.waitForTimeout(3100);
+    const afterCount = [await frame()];
+    await p.waitForTimeout(260);
+    afterCount.push(await frame());
+    if (afterCount[0] === afterCount[1]) note(currentRoute, `${route}: the game did not carry on after the countdown`);
+
+    // The keyboard does the same: P pauses, P resumes.
+    await p.keyboard.press("p");
+    if ((await p.locator(".kmg-arcade-pause").getAttribute("data-paused")) !== "true") note(currentRoute, `${route}: P should pause`);
+    await p.keyboard.press("Escape");
+    if ((await p.locator(".kmg-arcade-pause").getAttribute("data-paused")) !== "false") note(currentRoute, `${route}: Escape should resume`);
+    await p.locator(".kmg-arcade-stop").click();
+    await p.waitForSelector(".kmg-arcade .kmg-stats", { timeout: 4000 }).catch(() => note(currentRoute, `${route}: stopping a paused/resumed run showed no results`));
+  }
+
+  // Lavatoren and Turbokart get the pause too (but no endless switch: a summit and a finish line).
+  for (const route of ["lavatoren", "turbokart"]) {
+    await p.goto(`${baseUrl}/#/${route}`, { waitUntil: "networkidle" });
+    if (await p.locator(".kmg-arcade-runtypes").count()) note(currentRoute, `${route}: has a summit/finish line - no endless switch`);
+    await p.locator(".kmg-arcade .kmg-btn-big").click();
+    await p.keyboard.press("Space");
+    await p.waitForTimeout(250);
+    await p.keyboard.press("p");
+    await p.waitForTimeout(150);
+    const a = await frame();
+    await p.waitForTimeout(500);
+    if (a !== (await frame())) note(currentRoute, `${route}: moved while paused`);
+    await p.keyboard.press("p");
+    await p.locator(".kmg-arcade-stop").click();
+  }
+
+  // Level 9 sums on the field, on the smallest phone: still one screen.
+  await p.setViewportSize({ width: 360, height: 640 });
+  await p.goto(`${baseUrl}/#/fladdervogel`, { waitUntil: "networkidle" });
+  await p.locator('.kmg-levelbtn[data-level="9"]').click();
+  await p.locator(".kmg-arcade .kmg-btn-big").click();
+  await p.keyboard.press("Space");
+  await p.waitForTimeout(500);
+  const fit = await p.evaluate(() => {
+    const canvas = document.querySelector(".kmg-arcade-canvas").getBoundingClientRect();
+    const question = document.querySelector(".kmg-arcade-question").getBoundingClientRect();
+    return { top: question.top, bottom: canvas.bottom, vh: innerHeight, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+  });
+  if (fit.top < 0 || fit.bottom > fit.vh + 1 || fit.sideways > 1) note(currentRoute, `fladdervogel L9 at 360x640 does not fit: ${JSON.stringify(fit)}`);
+  if (shotDir) await p.screenshot({ path: path.join(shotDir, "fladdervogel-l9-360.png") });
+  console.log("  round 21 arcade: endless is the default, 12-question run still available, pause freezes the field and keeps the question, resume counts 3-2-1, P/Esc work, level 9 fits 360x640");
+  await ctx.close();
+}
+
+currentRoute = "round21:boss";
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage();
+  p.on("pageerror", (error) => note(currentRoute, `page error: ${error.message}`));
+  p.on("console", (message) => {
+    if (message.type() === "error") note(currentRoute, `console error: ${message.text()}`);
+  });
+  await p.goto(`${baseUrl}/#/baas`, { waitUntil: "networkidle" });
+  await p.waitForSelector(".kmg-boss-card");
+  if ((await p.locator(".kmg-boss-card").count()) !== 7) note(currentRoute, "the arena should have seven bosses");
+  if ((await p.locator(".kmg-boss-card .kmg-btn-primary").count()) !== 0) note(currentRoute, "a new child has no boss open yet");
+  if (shotDir) await p.screenshot({ path: path.join(shotDir, "baas-locked.png"), fullPage: true });
+
+  // A child at level 7 in a maths game: bosses 3-7 open, 8 and 9 still locked.
+  await p.evaluate(async () => (await import("./js/state.js")).setLevel("tafel", 7));
+  await p.reload({ waitUntil: "networkidle" });
+  await p.waitForSelector(".kmg-boss-card");
+  const open = await p.locator(".kmg-boss-card .kmg-btn-primary").count();
+  if (open !== 5) note(currentRoute, `at level 7, five bosses should be open, found ${open}`);
+  if (!(await p.locator(".kmg-boss-card.is-suggested[data-boss='7']").count())) note(currentRoute, "the level-7 boss should be the suggested one");
+
+  // Swap in questions with known answers, then play a whole fight.
+  await p.evaluate(async () => {
+    const m = await import("./js/pages/baas.js");
+    for (const game of Object.keys(m.GENERATORS)) m.GENERATORS[game] = () => ({ text: "3 × 4", answer: 12, tip: "💡 Zo kan het: 3 × 4 = 12" });
+  });
+  const coins = () => p.evaluate(async () => (await import("./js/state.js")).state.coins);
+  const coins0 = await coins();
+  await p.locator(".kmg-boss-card[data-boss='3'] .kmg-btn-primary").click();
+  await p.waitForSelector(".kmg-boss-fight .kmg-numinput");
+  for (let i = 0; i < 6; i++) {
+    await p.locator(".kmg-numinput").fill("12");
+    await p.keyboard.press("Enter");
+    await p.waitForSelector(".kmg-boss-feedback .kmg-banner-ok");
+    const hp = await p.locator(".kmg-boss-hp").getAttribute("data-hp");
+    if (Number(hp) !== 5 - i) note(currentRoute, `after ${i + 1} hits the boss should have ${5 - i} hit points, has ${hp}`);
+    if (i < 5) await p.locator(".kmg-boss-feedback .kmg-btn-primary").click();
+  }
+  if (!(await p.locator(".kmg-boss-end").count())) note(currentRoute, "six hits should end the fight in a victory");
+  const won = await coins();
+  if (won - coins0 !== 40 + 35 * 3) note(currentRoute, `the first win over boss 3 should pay ${40 + 35 * 3} coins, paid ${won - coins0}`);
+  if (!(await p.evaluate(async () => (await import("./js/state.js")).state.unlockedRewards.has("trophy_boss_3")))) note(currentRoute, "the first win should unlock the trophy");
+  if (shotDir) await p.screenshot({ path: path.join(shotDir, "baas-victory.png"), fullPage: true });
+
+  // A rematch: lose it with three wrong answers. No coins either way.
+  await p.locator(".kmg-boss-end ~ .kmg-actions .kmg-btn-primary").first().click(); // try again
+  await p.waitForSelector(".kmg-boss-fight .kmg-numinput");
+  for (let i = 0; i < 3; i++) {
+    await p.locator(".kmg-numinput").fill("11");
+    await p.keyboard.press("Enter");
+    await p.waitForSelector(".kmg-boss-feedback .kmg-banner-bad");
+    if (i === 0 && !/💡 Zo kan het/.test((await p.locator(".kmg-boss-feedback .kmg-banner-tip").textContent()) ?? "")) note(currentRoute, "a wrong answer in the arena should show the worked solution");
+    if (i < 2) await p.locator(".kmg-boss-feedback .kmg-btn-primary").click();
+  }
+  if (!(await p.locator(".kmg-boss-end").count()) || (await p.locator(".kmg-boss-hearts").getAttribute("data-hearts")) !== "0") note(currentRoute, "three wrong answers should lose the fight");
+  if ((await coins()) !== won) note(currentRoute, "a rematch must not pay coins");
+  // Back at the arena, the boss is marked beaten.
+  await p.locator(".kmg-boss-end ~ .kmg-actions .kmg-btn-ghost").click();
+  await p.waitForSelector(".kmg-boss-card.is-beaten[data-boss='3']");
+  if (shotDir) await p.screenshot({ path: path.join(shotDir, "baas-arena.png"), fullPage: true });
+  if ((await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 1) note(currentRoute, "the arena scrolls sideways on a phone");
+  console.log("  boss arena: 7 bosses, level 7 opens five, a won fight paid once (coins + trophy), the rematch paid nothing, a lost fight shows the worked solution");
+  await ctx.close();
+}
+
+currentRoute = "round21:readme";
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage();
+  p.on("pageerror", (error) => note(currentRoute, `page error: ${error.message}`));
+  await p.goto(`${baseUrl}/#/readme`, { waitUntil: "networkidle" });
+  await p.waitForSelector(".kmg-readme .kmg-expander");
+  const sections = await p.locator(".kmg-readme .kmg-expander").count();
+  if (sections !== 8) note(currentRoute, `the README should have eight sections, has ${sections}`);
+  await p.locator(".kmg-readme .kmg-expander summary").nth(2).click();
+  const arcadeBody = (await p.locator(".kmg-readme .kmg-expander").nth(2).textContent()) ?? "";
+  if (!/Pauze/.test(arcadeBody) || !/Eindeloos|eindeloos/.test(arcadeBody)) note(currentRoute, "the arcade section should explain pause and endless play");
+  if (/undefined|\{|readme\./.test((await p.locator(".kmg-readme").textContent()) ?? "")) note(currentRoute, "raw keys or placeholders on the README page");
+  if (shotDir) await p.screenshot({ path: path.join(shotDir, "readme.png"), fullPage: true });
+  // The menu lists it, the home page offers it, and it works in English.
+  await p.evaluate(() => localStorage.setItem("kmg.language", "en"));
+  await p.reload({ waitUntil: "networkidle" });
+  const title = (await p.locator("#kmg-main h1").first().textContent())?.trim();
+  if (title !== "📘How the game works" && !/How the game works/.test(title ?? "")) note(currentRoute, `English README title: "${title}"`);
+  await p.evaluate(() => localStorage.setItem("kmg.language", "nl"));
+  console.log("  readme: eight sections, the arcade one explains pause and endless play, English works");
+  await ctx.close();
+}
+
+currentRoute = "round21:puzzles";
+{
+  // The top level of every puzzle game renders on a phone without errors or sideways scroll.
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const p = await ctx.newPage();
+  p.on("pageerror", (error) => note(currentRoute, `page error: ${error.message}`));
+  p.on("console", (message) => {
+    if (message.type() === "error") note(currentRoute, `console error: ${message.text()}`);
+  });
+  for (const route of ["rekendoku", "tafeltactiek", "pretparkbaas", "telduel", "weegpuzzel", "rekenmachine", "getallenbouwer", "getallenjacht", "code"]) {
+    for (const level of [8, 9]) {
+      await p.goto(`${baseUrl}/#/${route}`, { waitUntil: "networkidle" });
+      await p.waitForSelector(".kmg-levelrow .kmg-levelbtn");
+      await p.locator(`.kmg-levelbtn[data-level="${level}"]`).click();
+      await p.waitForTimeout(450);
+      const body = (await p.locator("#kmg-main").textContent()) ?? "";
+      if (/undefined|NaN|\[object|g8\.|jacht\.rule_|park\.q_/.test(body)) note(currentRoute, `${route} L${level}: raw text on the page`);
+      const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      if (over > 1) note(currentRoute, `${route} L${level} scrolls sideways by ${over}px`);
+      if (shotDir && level === 9) await p.screenshot({ path: path.join(shotDir, `${route}-l9.png`), fullPage: true });
+    }
+  }
+  console.log("  round 21 puzzles: levels 8 and 9 of nine puzzle/thinking games render on a phone with no raw text and no sideways scroll");
   await ctx.close();
 }
 

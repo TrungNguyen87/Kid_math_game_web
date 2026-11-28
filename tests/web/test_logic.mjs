@@ -47,8 +47,12 @@ const woorden = await import("../../web/js/games/woorden.js");
 const spelling = await import("../../web/js/games/spelling.js");
 
 // Every game runs 0-7 since round 18 (6 and 7 are groep 8).
-const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7];
+const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const eachLevel = (fn) => LEVELS.forEach((level) => fn(level));
+// The three reading and language games stop at the Legend level (7); every
+// other game runs to 9 (round 21).
+const READING = new Set(["lezen", "woorden", "spelling"]);
+const eachLevelOf = (name, fn) => LEVELS.filter((level) => level <= (READING.has(name) ? 7 : 9)).forEach((level) => fn(level));
 
 // ---------------------------------------------------------------------------
 // Translations
@@ -191,20 +195,36 @@ test("levels never leave MIN_LEVEL..MAX_LEVEL (0-7)", () => {
   assert.equal(state.getLevel("breuken"), state.MIN_LEVEL);
 });
 
-test("every game, Tafel Monster included, levels into groep 8 (6, then 7) and clamps at 7", () => {
-  // Round 18: Tafel Monster used to be the one game with a level 6; now
-  // every game has groep 8 levels 6 and 7, and there is no special case.
-  assert.equal(state.MAX_LEVEL, 7);
+test("every game levels into groep 8 (6, then 7); maths games go on to 8 and 9, the reading games clamp at 7", () => {
+  // Round 18: every game has groep 8 levels 6 and 7. Round 21: the maths,
+  // thinking, puzzle and arcade games have two more; the reading games stop.
+  assert.equal(state.MAX_LEVEL, 9);
   for (const key of ["tafel", "breuken", "lezen", "vlieg"]) {
-    assert.equal(state.getMaxLevel(key), 7, key);
+    const top = state.getMaxLevel(key);
+    assert.equal(top, key === "lezen" ? 7 : 9, key);
     state.setLevel(key, 5);
     for (let i = 0; i < 3; i++) state.registerAttempt(key, true);
     assert.equal(state.getLevel(key), 6, `${key} should level from 5 into groep 8`);
     for (let i = 0; i < 3; i++) state.registerAttempt(key, true);
     assert.equal(state.getLevel(key), 7, key);
-    assert.equal(state.setLevel(key, 99), 7, key);
+    for (let i = 0; i < 3; i++) state.registerAttempt(key, true);
+    assert.equal(state.getLevel(key), top === 9 ? 8 : 7, `${key}: level 7 is the top only for a reading game`);
+    assert.equal(state.setLevel(key, 99), top, key);
     state.setLevel(key, 0);
   }
+});
+
+test("a level-7 child of an older profile is not at the top any more: mastering 7 pays the bonus and levels into 8", () => {
+  state.setPlayerName("Older Profile");
+  state.setLevel("algebra", 7);
+  assert.equal(state.canEarnAtLevel("algebra", 7), true, "level 7 still pays until it is mastered");
+  let last = null;
+  for (let i = 0; i < 3; i++) last = state.registerAttempt("algebra", true);
+  assert.equal(state.getLevel("algebra"), 8);
+  assert.equal(last.leveledUp, true);
+  assert.ok(last.masteryBonus > 0, "the first mastery of level 7 pays the one-off bonus");
+  assert.equal(state.isLevelCleared("algebra", 7), true);
+  state.setLevel("algebra", 0);
 });
 
 test("setLevel clamps out-of-range input", () => {
@@ -431,15 +451,19 @@ test("highestLevelReached is the highest level across every game", () => {
   for (const k of state.GAME_KEYS) state.setLevel(k, 0);
 });
 
-test("allGamesAtTrueMax needs every game at 7, the reading and arcade games included", () => {
+test("allGamesAtTrueMax needs every game at its own top (9, or 7 for the reading games); allGamesAtLegend keeps the old bar at 7", () => {
   for (const k of state.GAME_KEYS) state.setLevel(k, state.getMaxLevel(k));
-  assert.equal(state.getLevel("tafel"), 7);
+  assert.equal(state.getLevel("tafel"), 9);
+  assert.equal(state.getLevel("lezen"), 7);
   assert.equal(state.allGamesAtTrueMax(), true);
-  state.setLevel("tafel", 6);
-  assert.equal(state.allGamesAtTrueMax(), false, "tafel at 6 of 7 is not actually maxed");
-  state.setLevel("tafel", 7);
+  assert.equal(state.allGamesAtLegend(), true);
+  state.setLevel("tafel", 8);
+  assert.equal(state.allGamesAtTrueMax(), false, "tafel at 8 of 9 is not actually maxed");
+  assert.equal(state.allGamesAtLegend(), true, "...but it is past the Legend level");
+  state.setLevel("tafel", 9);
   state.setLevel("spelling", 5);
-  assert.equal(state.allGamesAtTrueMax(), false, "a reading game at the old top of 5 is not maxed either");
+  assert.equal(state.allGamesAtTrueMax(), false, "a reading game below its top is not maxed either");
+  assert.equal(state.allGamesAtLegend(), false);
   for (const k of state.GAME_KEYS) state.setLevel(k, 0);
 });
 
@@ -566,7 +590,7 @@ const GENERATORS = {
 
 for (const [name, generate] of Object.entries(GENERATORS)) {
   test(`${name}: every level produces a finite question and answer`, () => {
-    eachLevel((level) => {
+    eachLevelOf(name, (level) => {
       for (let i = 0; i < REPS; i++) {
         const problem = generate(level);
         assert.ok(problem, `${name} level ${level} returned nothing`);
@@ -723,11 +747,14 @@ test("procenten: numeric questions have whole-number answers", () => {
   });
 });
 
-test("algebra: only levels 5 and 7 have two unknowns, and both are positive there", () => {
+test("algebra: only levels 5, 7 and 9 have two unknowns, and both are positive below level 9", () => {
   eachLevel((level) => {
     for (let i = 0; i < REPS; i++) {
       const problem = algebra.generate(level);
-      if (level === 5) {
+      if (level === 9) {
+        // Level 9's systems have general coefficients and may have a negative unknown.
+        if (problem.twoVar) assert.ok(Number.isInteger(problem.answer.x) && Number.isInteger(problem.answer.y));
+      } else if (level === 5) {
         assert.equal(problem.twoVar, true);
         assert.ok(problem.answer.x > 0 && problem.answer.y > 0);
         assert.ok(problem.answer.x > problem.answer.y, "x - y must stay positive");
@@ -780,9 +807,10 @@ test("meetkunde: every answer is a positive whole number, except the circle leve
   eachLevel((level) => {
     for (let i = 0; i < REPS; i++) {
       const problem = meetkunde.generate(level);
-      if (level === 6) {
-        // Circles: 3.14 x d or 3.14 x r x r - at most two decimals, and the
-        // number field must offer a decimal key and a tolerance for them.
+      if (level === 6 || (level === 9 && problem.decimal)) {
+        // Circles (and, at level 9, cylinders and spheres): 3.14 x something -
+        // at most two decimals, and the number field must offer a decimal key
+        // and a tolerance for them.
         assert.ok(problem.answer > 0);
         assert.ok(Math.abs(problem.answer * 100 - Math.round(problem.answer * 100)) < 1e-6, String(problem.answer));
         assert.equal(problem.decimal, true);
@@ -863,7 +891,7 @@ test("getallen: one-decimal answers really do have at most one decimal", () => {
 // Speed and logic games
 // ---------------------------------------------------------------------------
 
-test("bliksem: always offers four distinct non-negative options, one of them right", () => {
+test("bliksem: always offers four distinct whole-number options, one of them right (non-negative below level 8)", () => {
   eachLevel((level) => {
     for (let i = 0; i < REPS; i++) {
       const problem = bliksem.generateProblem(level);
@@ -871,14 +899,16 @@ test("bliksem: always offers four distinct non-negative options, one of them rig
       assert.equal(new Set(problem.options).size, 4, "duplicate options");
       assert.ok(problem.options.includes(problem.answer), "the answer is not among the options");
       for (const option of problem.options) {
-        assert.ok(Number.isInteger(option) && option >= 0, `bad option ${option}`);
+        // Levels 8-9 are secondary school: products with a negative number are fair game.
+        assert.ok(Number.isInteger(option) && (level >= 8 || option >= 0), `bad option ${option}`);
       }
     }
   });
 });
 
-test("bliksem: subtraction never goes below zero", () => {
+test("bliksem: subtraction never goes below zero (until the secondary-school levels, which have negative numbers)", () => {
   eachLevel((level) => {
+    if (level >= 8) return;
     for (let i = 0; i < REPS; i++) {
       const problem = bliksem.generateProblem(level);
       assert.ok(problem.answer >= 0, `${problem.text} = ${problem.answer}`);
@@ -1063,7 +1093,7 @@ test("generators work in English too", () => {
   setLanguage("en");
   try {
     for (const [name, generate] of Object.entries(GENERATORS)) {
-      eachLevel((level) => {
+      eachLevelOf(name, (level) => {
         const problem = generate(level);
         assert.ok(problem.text.length > 0, `${name} produced no English question`);
         assert.ok(!problem.text.includes("{"), `${name}: unfilled placeholder in "${problem.text}"`);

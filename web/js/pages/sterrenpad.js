@@ -15,7 +15,7 @@
 import { t, tMd } from "../i18n.js";
 import { el, raw, clear, append } from "../dom.js";
 import { GAME_NAV } from "../nav.js";
-import { setLevel } from "../state.js";
+import { getMaxLevel, setLevel } from "../state.js";
 import {
   STAR_TIERS,
   claimTier,
@@ -167,7 +167,6 @@ export function render(container) {
   function paintHistory() {
     clear(history);
     const rows = starsPerGame().filter((row) => row.stars > 0);
-    const max = maxStarsPerGame();
     history.append(el("h2", { text: t("starroad.history_heading") }));
     if (!rows.length) {
       history.append(el("p.kmg-caption", { text: t("starroad.history_none") }));
@@ -190,7 +189,8 @@ export function render(container) {
         el("tr", {}, [
           el("td", { text: `${entry?.icon ?? ""} ${t(`nav.${row.game}`)}` }),
           el("td", { text: row.levels.join(", ") }),
-          el("td", { text: `${row.stars} / ${max} ⭐` }),
+          // A reading game tops out at 7, so it has fewer stars to give (16, not 25).
+          el("td", { text: `${row.stars} / ${maxStarsPerGame(getMaxLevel(row.game))} ⭐` }),
         ]),
       );
     }

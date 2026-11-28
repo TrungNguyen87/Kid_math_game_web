@@ -13,6 +13,7 @@ import { fractionVisualSvg, percentBarSvg } from "../visuals.js";
 import { expander } from "../ui.js";
 import { el, raw, clear } from "../dom.js";
 import { choiceAnswer, numberAnswer, typedAnswerGame } from "./common.js";
+import { GRADE8_FIRST_LEVEL, procentenProblem } from "./grade8.js";
 
 const GAME_KEY = "procenten";
 
@@ -44,6 +45,7 @@ function niceBaseFor(pct) {
 }
 
 export function generate(level) {
+  if (level >= GRADE8_FIRST_LEVEL) return procentenProblem(level);
   if (level === 0 || level === 1 || level === 4) {
     const equivalents =
       level === 0 ? VERY_EASY_EQUIVALENTS : level === 1 ? EASY_EQUIVALENTS : HARD_EQUIVALENTS;
@@ -229,6 +231,7 @@ export const render = typedAnswerGame({
   okIcon: "💰",
   badIcon: "☠️",
   tipKey: "procenten.why_tip",
+  tipFor: (problem) => problem.tip ?? null,
   generate,
   visuals,
   answer: (problem, api) =>

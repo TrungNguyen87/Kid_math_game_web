@@ -57,6 +57,9 @@ export const LEVEL_RULES = {
   5: { recipes: [["anchor", "swap"], ["swap", "chain"]], maxW: 20, coef: 3, ask: "mixed" },
   6: { recipes: [["swap", "chain", "chain"], ["anchor", "chain", "swap"]], maxW: 25, coef: 3, ask: "mixed" },
   7: { recipes: [["swap", "swap"], ["swap", "chain", "chain"]], maxW: 30, coef: 4, ask: "total" },
+  // Round 21: more fruit, heavier fruit, bigger multiples.
+  8: { recipes: [["swap", "swap", "chain"], ["swap", "chain", "chain", "chain"]], maxW: 40, coef: 5, ask: "total" },
+  9: { recipes: [["swap", "swap", "swap"], ["swap", "swap", "chain", "chain"]], maxW: 50, coef: 6, ask: "total" },
 };
 
 // ---------------------------------------------------------------------------
@@ -259,7 +262,7 @@ export function solvePuzzle(puzzle) {
  * answer, steps }. Always solvable by solvePuzzle(), with a single answer.
  */
 export function generatePuzzle(level) {
-  const rules = LEVEL_RULES[Math.max(0, Math.min(7, level))];
+  const rules = LEVEL_RULES[Math.max(0, Math.min(9, level))];
   for (let attempt = 0; attempt < 300; attempt++) {
     const recipe = choice(rules.recipes);
     const m = sum(recipe.map((family) => KINDS_OF[family]));

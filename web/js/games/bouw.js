@@ -59,6 +59,10 @@ export const LEVEL_RULES = {
   5: { cards: 4, pool: [1, 13], ops: ALL_OPS, target: [24, 24], steps: [3, 3], solutions: [1, 2], mode: "full" },
   6: { cards: 5, small: [1, 10], big: [25, 50], bigCount: 1, ops: ALL_OPS, target: [100, 400], steps: [3, 4], mode: "random" },
   7: { cards: 6, small: [1, 10], big: [25, 50, 75, 100], bigCount: 2, ops: ALL_OPS, target: [101, 999], steps: [4, 5], mode: "random" },
+  // Round 21: the quiz-show round with the target pushed up, then with only
+  // one big card (the hardest hand to build a large number from).
+  8: { cards: 6, small: [1, 10], big: [25, 50, 75, 100], bigCount: 2, ops: ALL_OPS, target: [401, 999], steps: [5, 5], mode: "random" },
+  9: { cards: 6, small: [2, 10], big: [50, 75, 100], bigCount: 1, ops: ALL_OPS, target: [301, 999], steps: [5, 5], mode: "random" },
 };
 
 // ---------------------------------------------------------------------------
@@ -285,7 +289,7 @@ function randomPlay(values, rules) {
  * counted) }. A solution always exists.
  */
 export function generateHand(level) {
-  const rules = LEVEL_RULES[Math.max(0, Math.min(7, level))];
+  const rules = LEVEL_RULES[Math.max(0, Math.min(9, level))];
   const [lo, hi] = rules.target;
   for (let attempt = 0; attempt < 600; attempt++) {
     const cards = dealCards(rules);

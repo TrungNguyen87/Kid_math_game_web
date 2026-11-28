@@ -86,6 +86,39 @@ function sequenceProblem(kinds) {
     seq = [randInt(1, 10)];
     for (let i = 0; i < 4; i++) seq.push(seq[seq.length - 1] + firstStep + i);
     rule = t("logica.rule_growing", { step: firstStep });
+  } else if (kind === "triangular") {
+    // Round 21: 1, 3, 6, 10, 15 - the step grows by one, starting from 1 or 2.
+    const offset = randInt(0, 4);
+    seq = [0, 1, 2, 3, 4].map((i) => ((i + 1 + offset) * (i + 2 + offset)) / 2);
+    rule = t("g8.rule_triangular");
+  } else if (kind === "primes") {
+    const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41];
+    const from = randInt(0, primes.length - 5);
+    seq = primes.slice(from, from + 5);
+    rule = t("g8.rule_primes");
+  } else if (kind === "pow_plus") {
+    // 2^n + c: the *differences* are 2, 4, 8, 16.
+    const base = choice([2, 3]);
+    const add = randInt(0, 3);
+    const start = randInt(0, 2);
+    seq = [0, 1, 2, 3, 4].map((i) => base ** (start + i) + add);
+    rule = t("g8.rule_pow_plus", { base, add });
+  } else if (kind === "quad") {
+    // n^2 + n (+ c): 2, 6, 12, 20, 30.
+    const add = randInt(0, 4);
+    const start = randInt(1, 3);
+    seq = [0, 1, 2, 3, 4].map((i) => (start + i) ** 2 + (start + i) + add);
+    rule = t("g8.rule_quad", { add });
+  } else if (kind === "triple_minus") {
+    // times 3, minus k: 2, 5, 14, 41, 122.
+    const k = randInt(1, 2);
+    seq = [randInt(2, 4)];
+    for (let i = 0; i < 4; i++) seq.push(seq[seq.length - 1] * 3 - k);
+    rule = t("g8.rule_triple_minus", { k });
+  } else if (kind === "cube_plus") {
+    const start = randInt(1, 3);
+    seq = [0, 1, 2, 3, 4].map((i) => (start + i) ** 3 + (start + i));
+    rule = t("g8.rule_cube_plus");
   } else {
     const x = randInt(1, 5);
     const y = randInt(2, 7);
@@ -331,6 +364,53 @@ function magicSquareProblem(hard = false) {
   };
 }
 
+/**
+ * A function machine (round 21, "functions" from secondary school): in ->
+ * x a, - b -> out. Forward ("in 7, what comes out?") at level 8; at level 9
+ * also backwards ("out 29, what went in?"), which is solving an equation
+ * without being told so.
+ */
+function functionMachineProblem(hard) {
+  const a = randInt(2, 9);
+  const b = randInt(1, 12);
+  const plus = coinFlip();
+  const input = randInt(2, 15);
+  const output = a * input + (plus ? b : -b);
+  const rule = `× ${a} ${plus ? "+" : "−"} ${b}`;
+  const backwards = hard && coinFlip();
+  return {
+    kind: "number",
+    text: backwards ? t("g8.q_function_back", { rule, out: output }) : t("g8.q_function", { rule, input }),
+    answer: backwards ? input : output,
+    explain: backwards
+      ? t("g8.why_function_back", { out: output, step1: plus ? output - b : output + b, a, input })
+      : t("g8.why_function", { input, step1: input * a, out: output }),
+    visual: null,
+  };
+}
+
+/**
+ * A table of values that follows a straight line: x = 1, 2, 3, 4 gives
+ * 5, 8, 11, 14; what is y at x = 10? The slope is the repeated difference,
+ * the start is what is left over - the idea of y = ax + b, with no letters.
+ */
+function tableProblem(hard) {
+  const slope = hard ? randInt(2, 9) : randInt(2, 6);
+  const start = hard ? randInt(-4, 9) : randInt(0, 6);
+  const xs = [1, 2, 3, 4];
+  const ys = xs.map((x) => slope * x + start);
+  const target = hard ? randInt(15, 40) : randInt(8, 20);
+  const answer = slope * target + start;
+  return {
+    kind: "number",
+    text: t("g8.q_table", { xs: xs.join(", "), ys: ys.join(", "), x: target }),
+    answer,
+    negative: false,
+    explain: t("g8.why_table", { slope, start: ys[0] - slope, x: target, answer }),
+    visual: null,
+  };
+}
+
 export function generate(level) {
   const pools = [
     [() => sequenceProblem(["add"]), patternProblem],
@@ -365,6 +445,23 @@ export function generate(level) {
       () => sequenceProblem(["mul_add", "cube", "growing", "alternate"]),
       balance3Problem,
       () => magicSquareProblem(true),
+      () => oddOneOutProblem(true),
+      deductionProblem,
+    ],
+    // Round 21: secondary-school thinking - functions, tables and the
+    // sequences behind them.
+    [
+      () => sequenceProblem(["triangular", "primes", "pow_plus"]),
+      () => functionMachineProblem(false),
+      () => tableProblem(false),
+      balance3Problem,
+      () => magicSquareProblem(true),
+    ],
+    [
+      () => sequenceProblem(["quad", "triple_minus", "cube_plus", "pow_plus"]),
+      () => functionMachineProblem(true),
+      () => tableProblem(true),
+      balance3Problem,
       () => oddOneOutProblem(true),
       deductionProblem,
     ],

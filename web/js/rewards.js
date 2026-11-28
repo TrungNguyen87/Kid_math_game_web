@@ -25,8 +25,11 @@
  */
 import {
   GROEP8_LEVEL,
+  LEGEND_LEVEL,
   MASTER_LEVEL,
   MAX_LEVEL,
+  SECONDARY_LEVEL,
+  allGamesAtLegend,
   allGamesAtTrueMax,
   emitChange,
   highestLevelReached,
@@ -50,7 +53,7 @@ const LEGENDARY = 1500;
 const MYTHIC = 3000; // the "special anime-style hero" tier
 const ULTRA = 8000; // exactly one item lives here - see requiresMastery
 
-export const TIER_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "mythic", "ultra", "star"];
+export const TIER_ORDER = ["common", "uncommon", "rare", "epic", "legendary", "mythic", "ultra", "star", "boss"];
 
 // { id, category, tier, emoji, nameKey, cost, minLevel, requiresMastery } -
 // cost 0 means always unlocked. category "avatar" items can be equipped
@@ -128,11 +131,11 @@ export const REWARD_DEFS = [
   // (Legende) somewhere - the reason to push past the old top of 5. -----
   { id: "avatar_graduate", category: "avatar", tier: "legendary", emoji: "🧑‍🎓", nameKey: "rewards.avatar_graduate", cost: LEGENDARY, minLevel: GROEP8_LEVEL },
   { id: "avatar_owl_sage", category: "avatar", tier: "legendary", emoji: "🦉📚", nameKey: "rewards.avatar_owl_sage", cost: LEGENDARY, minLevel: GROEP8_LEVEL },
-  { id: "avatar_crystal_dragon", category: "avatar", tier: "mythic", emoji: "💎🐉", nameKey: "rewards.avatar_crystal_dragon", cost: MYTHIC, minLevel: MAX_LEVEL },
-  { id: "avatar_rocket_legend", category: "avatar", tier: "mythic", emoji: "🚀✨", nameKey: "rewards.avatar_rocket_legend", cost: MYTHIC, minLevel: MAX_LEVEL },
+  { id: "avatar_crystal_dragon", category: "avatar", tier: "mythic", emoji: "💎🐉", nameKey: "rewards.avatar_crystal_dragon", cost: MYTHIC, minLevel: LEGEND_LEVEL },
+  { id: "avatar_rocket_legend", category: "avatar", tier: "mythic", emoji: "🚀✨", nameKey: "rewards.avatar_rocket_legend", cost: MYTHIC, minLevel: LEGEND_LEVEL },
 
   // --- Ultra: the one capstone reward, rendered as a rotating 3D card ------
-  { id: "avatar_3d_champion", category: "avatar", tier: "ultra", emoji: "🏆", nameKey: "rewards.avatar_3d_champion", cost: ULTRA, minLevel: MAX_LEVEL, requiresMastery: true, threeD: true },
+  { id: "avatar_3d_champion", category: "avatar", tier: "ultra", emoji: "🏆", nameKey: "rewards.avatar_3d_champion", cost: ULTRA, minLevel: LEGEND_LEVEL, requiresMastery: true, threeD: true },
 
   // ==========================================================================
   // Stickers - pure collectibles, the same tiers and gates as the characters.
@@ -222,7 +225,7 @@ export const REWARD_DEFS = [
 
   { id: "gift_celestial_seal", category: "gift", tier: "mythic", emoji: "🏯✨", nameKey: "rewards.gift_celestial_seal", cost: MYTHIC, minLevel: MASTER_LEVEL },
   { id: "gift_infinity_orb", category: "gift", tier: "mythic", emoji: "♾️✨", nameKey: "rewards.gift_infinity_orb", cost: MYTHIC, minLevel: MASTER_LEVEL },
-  { id: "gift_golden_book", category: "gift", tier: "mythic", emoji: "📖✨", nameKey: "rewards.gift_golden_book", cost: MYTHIC, minLevel: MAX_LEVEL },
+  { id: "gift_golden_book", category: "gift", tier: "mythic", emoji: "📖✨", nameKey: "rewards.gift_golden_book", cost: MYTHIC, minLevel: LEGEND_LEVEL },
 
   // ==========================================================================
   // Colour themes - equip one and the whole app changes colour (the
@@ -276,6 +279,39 @@ export const REWARD_DEFS = [
   { id: "sticker_star_crown", category: "sticker", tier: "star", emoji: "👑🌟", nameKey: "rewards.sticker_star_crown", cost: null, starRoad: 135 },
   { id: "avatar_star_dragon", category: "avatar", tier: "star", emoji: "🐲🌟", nameKey: "rewards.avatar_star_dragon", cost: null, starRoad: 165 },
   { id: "avatar_star_unicorn", category: "avatar", tier: "star", emoji: "🦄🌟", nameKey: "rewards.avatar_star_unicorn", cost: null, starRoad: 200 },
+  // ==========================================================================
+  // Round 21 - for the children who finished everything: the secondary-school
+  // levels 8 (Professor) and 9 (Genie), their capstone, the extended star
+  // road and the boss trophies. `since: 21` keeps the older ultra champion's
+  // "every other reward unlocked" rule exactly where it was (see
+  // meetsCollectionRequirement()).
+  // ==========================================================================
+  { id: "avatar_professor", category: "avatar", tier: "legendary", emoji: "🧑‍🏫", nameKey: "rewards.avatar_professor", cost: LEGENDARY, minLevel: SECONDARY_LEVEL, since: 21 },
+  { id: "avatar_lab_robot", category: "avatar", tier: "mythic", emoji: "🤖🔬", nameKey: "rewards.avatar_lab_robot", cost: MYTHIC, minLevel: SECONDARY_LEVEL, since: 21 },
+  { id: "avatar_quantum_cat", category: "avatar", tier: "mythic", emoji: "🐱⚛️", nameKey: "rewards.avatar_quantum_cat", cost: MYTHIC, minLevel: MAX_LEVEL, since: 21 },
+  { id: "sticker_pi", category: "sticker", tier: "legendary", emoji: "🥧", nameKey: "rewards.sticker_pi", cost: LEGENDARY, minLevel: SECONDARY_LEVEL, since: 21 },
+  { id: "sticker_pythagoras", category: "sticker", tier: "legendary", emoji: "📐✨", nameKey: "rewards.sticker_pythagoras", cost: LEGENDARY, minLevel: SECONDARY_LEVEL, since: 21 },
+  { id: "gift_golden_calculator", category: "gift", tier: "mythic", emoji: "🧮✨", nameKey: "rewards.gift_golden_calculator", cost: MYTHIC, minLevel: MAX_LEVEL, since: 21 },
+  { id: "theme_neon", category: "theme", tier: "mythic", emoji: "🟣", nameKey: "rewards.theme_neon", cost: MYTHIC, minLevel: SECONDARY_LEVEL, theme: "neon", swatch: ["#d500f9", "#00e5ff"], since: 21 },
+  // The capstone of the capstones: every game at its own true top level.
+  { id: "avatar_3d_genius", category: "avatar", tier: "ultra", emoji: "🔬🏆", nameKey: "rewards.avatar_3d_genius", cost: ULTRA, minLevel: MAX_LEVEL, requiresMastery: "genius", threeD: true, since: 21 },
+
+  // Boss trophies (round 21, the Boss Arena): never for sale, one per boss,
+  // won the first time that boss is beaten. `boss` is the boss's level.
+  { id: "trophy_boss_3", category: "sticker", tier: "boss", emoji: "🐙", nameKey: "rewards.trophy_boss_3", cost: null, boss: 3, since: 21 },
+  { id: "trophy_boss_4", category: "sticker", tier: "boss", emoji: "🦂", nameKey: "rewards.trophy_boss_4", cost: null, boss: 4, since: 21 },
+  { id: "trophy_boss_5", category: "sticker", tier: "boss", emoji: "🧛", nameKey: "rewards.trophy_boss_5", cost: null, boss: 5, since: 21 },
+  { id: "trophy_boss_6", category: "sticker", tier: "boss", emoji: "🐲", nameKey: "rewards.trophy_boss_6", cost: null, boss: 6, since: 21 },
+  { id: "trophy_boss_7", category: "sticker", tier: "boss", emoji: "🤖", nameKey: "rewards.trophy_boss_7", cost: null, boss: 7, since: 21 },
+  { id: "trophy_boss_8", category: "sticker", tier: "boss", emoji: "🧙‍♂️", nameKey: "rewards.trophy_boss_8", cost: null, boss: 8, since: 21 },
+  { id: "trophy_boss_9", category: "avatar", tier: "boss", emoji: "👾", nameKey: "rewards.trophy_boss_9", cost: null, boss: 9, since: 21 },
+
+  // The star road's second half (starroad.js STAR_TIERS).
+  { id: "sticker_star_lab", category: "sticker", tier: "star", emoji: "🧪🌟", nameKey: "rewards.sticker_star_lab", cost: null, starRoad: 240, since: 21 },
+  { id: "avatar_star_phoenix", category: "avatar", tier: "star", emoji: "🔥🌟", nameKey: "rewards.avatar_star_phoenix", cost: null, starRoad: 350, since: 21 },
+  { id: "theme_starlight", category: "theme", tier: "star", emoji: "🌠", nameKey: "rewards.theme_starlight", cost: null, starRoad: 470, theme: "starlight", swatch: ["#6a1b9a", "#ffd740"], since: 21 },
+  { id: "avatar_star_robot", category: "avatar", tier: "star", emoji: "🤖🌟", nameKey: "rewards.avatar_star_robot", cost: null, starRoad: 540, since: 21 },
+  { id: "sticker_star_galaxy", category: "sticker", tier: "star", emoji: "🌌🌟", nameKey: "rewards.sticker_star_galaxy", cost: null, starRoad: 600, since: 21 },
 ];
 
 /** Categories whose items can be *equipped*, and the state field holding the choice. */
@@ -287,7 +323,7 @@ export const REWARD_MAP = Object.fromEntries(REWARD_DEFS.map((r) => [r.id, r]));
 /** Treasures and star-road rewards have no price: they are found or earned, never bought. */
 export function notForSale(id) {
   const def = REWARD_MAP[id];
-  return !def || !!def.chestOnly || def.starRoad != null;
+  return !def || !!def.chestOnly || def.starRoad != null || def.boss != null;
 }
 
 export function isUnlocked(id) {
@@ -308,13 +344,22 @@ export function meetsLevelRequirement(id) {
 
 /** The ultra item also needs every game at its own true max level. */
 export function meetsMasteryRequirement(id) {
-  return !REWARD_MAP[id]?.requiresMastery || allGamesAtTrueMax();
+  const need = REWARD_MAP[id]?.requiresMastery;
+  if (!need) return true;
+  // The 3D Champion (round 17) stays where it always was - every game at the
+  // Legend level; the round-21 Genius capstone is the new, taller summit.
+  return need === "genius" ? allGamesAtTrueMax() : allGamesAtLegend();
 }
 
-/** ... and every other reward in the shop already unlocked. */
+/**
+ * ... and every other reward in the shop already unlocked. The Champion only
+ * counts the rewards that existed when it was promised (`since` is absent),
+ * so the round-21 shop items did not move its goal; the Genius counts them all.
+ */
 export function meetsCollectionRequirement(id) {
-  if (!REWARD_MAP[id]?.requiresMastery) return true;
-  return REWARD_DEFS.every((d) => d.id === id || isUnlocked(d.id));
+  const need = REWARD_MAP[id]?.requiresMastery;
+  if (!need) return true;
+  return REWARD_DEFS.every((d) => d.id === id || (need !== "genius" && d.since) || isUnlocked(d.id));
 }
 
 /** Everything that has to be true before a child can spend coins on this. */
