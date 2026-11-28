@@ -47,6 +47,10 @@ export const LEVEL_RULES = {
   5: { n: 5, ops: ["+", "-", "×", ":"], sizes: { 1: 1, 2: 4, 3: 2 } },
   6: { n: 5, ops: ["+", "-", "×", ":"], sizes: { 1: 0.5, 2: 3, 3: 3, 4: 1 } },
   7: { n: 6, ops: ["+", "-", "×", ":"], sizes: { 1: 0.5, 2: 3, 3: 3, 4: 1 } },
+  // Round 21: same 6x6 grid, fewer givens and bigger cages (more to deduce
+  // from fewer clues), then no givens at all and the rare big cages.
+  8: { n: 6, ops: ["+", "-", "×", ":"], sizes: { 1: 0.15, 2: 2, 3: 3, 4: 2 } },
+  9: { n: 6, ops: ["+", "-", "×", ":"], sizes: { 2: 2, 3: 3, 4: 2.5, 5: 0.7 } },
 };
 
 // ---------------------------------------------------------------------------
@@ -247,7 +251,7 @@ function splitCell(puzzle, r, c, rules) {
  * @returns {{n: number, level: number, solution: number[][], cages: object[], cageOf: number[][]}}
  */
 export function generatePuzzle(level) {
-  const rules = LEVEL_RULES[Math.max(0, Math.min(7, level))];
+  const rules = LEVEL_RULES[Math.max(0, Math.min(9, level))];
   const solution = latinSquare(rules.n);
   const cages = makeCages(solution, rules);
   const puzzle = { n: rules.n, level, solution, cages, cageOf: indexCages(rules.n, cages) };

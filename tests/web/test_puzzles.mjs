@@ -24,7 +24,7 @@ const doku = await import("../../web/js/games/doku.js");
 const tactiek = await import("../../web/js/games/tactiek.js");
 const park = await import("../../web/js/games/park.js");
 
-const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7];
+const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const S = state.state;
 
 function withStorage(fn) {
@@ -394,7 +394,7 @@ test("Pretparkbaas: a visitor pays entrance plus every attraction's extra - half
   assert.equal(park.visitorIncome(3, []), 10);
   assert.equal(park.visitorIncome(3, ["candy", "carousel"]), 13);
   assert.equal(park.visitorIncome(3, ["candy", "carousel"], true), 7);
-  for (let level = 1; level <= 7; level++) assert.ok(park.ticketFor(level) > park.ticketFor(level - 1), "climbing pays more entrance");
+  for (let level = 1; level <= 9; level++) assert.ok(park.ticketFor(level) > park.ticketFor(level - 1), "climbing pays more entrance");
   assert.equal(park.parkRating([]), 1);
   assert.equal(park.parkRating(park.ATTRACTIONS.map((a) => a.id)), 5);
 });

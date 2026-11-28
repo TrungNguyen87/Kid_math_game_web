@@ -40,7 +40,36 @@ const COMBO_STEPS = [1, 1, 2, 2, 3];
 /** Options longer than this do not fit a gap or a block. */
 const MAX_OPTION_CHARS = 13;
 
+/** Seconds of 3-2-1 after a pause, so letting go of the pause never drops the child into the middle of a jump. */
+export const RESUME_COUNTDOWN = 3;
+/** Endless play: a heart comes back after this many right answers in a row. */
+export const HEART_EVERY = 5;
+/** Endless play: the pace creeps up by this much per answer, to at most RAMP_MAX. */
+const RAMP_PER_ANSWER = 0.008;
+const RAMP_MAX = 0.3;
+
 const MODE_KEY = "kmg.arcade.mode";
+const RUN_KEY = "kmg.arcade.run";
+
+/** "endless" (the default for the games that offer it) or "fixed" - twelve questions and done. */
+export function readRunType() {
+  try {
+    return localStorage.getItem(RUN_KEY) === "fixed" ? "fixed" : "endless";
+  } catch {
+    return "endless";
+  }
+}
+
+function writeRunType(value) {
+  try {
+    localStorage.setItem(RUN_KEY, value);
+  } catch {
+    /* the choice just won't survive a reload */
+  }
+}
+
+/** Pace multiplier after `asked` answers in an endless run: +0.8% each, capped at +30%. */
+export const rampFor = (asked) => 1 + Math.min(RAMP_MAX, asked * RAMP_PER_ANSWER);
 
 export function readMode() {
   try {
@@ -68,7 +97,8 @@ function writeMode(mode) {
 export function arcadeQuestion(level, mode, lang = getLanguage()) {
   if (mode === "words") {
     for (let attempt = 0; attempt < 12; attempt++) {
-      const q = Math.random() < 0.55 ? spellingQuestion(level, lang) : vocabQuestion(level, lang);
+      // The word games stop at the Legend level (7); the sums go on to 9.
+      const q = Math.random() < 0.55 ? spellingQuestion(Math.min(level, 7), lang) : vocabQuestion(Math.min(level, 7), lang);
       const wrong = q.options.filter((o) => o !== q.answer);
       const options = shuffle([q.answer, ...sample(wrong, 2)]);
       if (options.every((o) => o.length <= MAX_OPTION_CHARS)) {
@@ -148,6 +178,11 @@ function defaultKeyInput(key) {
  * @param {Function} spec.draw        (ctx, world, colors) => void
  * @param {Function} [spec.keyInput]  (key) => partial input, or null to ignore the key
  * @param {boolean} [spec.lives=true] false for a game without lives (a race)
+ * @param {boolean} [spec.endless=false] the game can run without a question
+ *   limit (round 21): the run ends only when the hearts are gone or the child
+ *   stops, a heart comes back after every HEART_EVERY right answers in a row,
+ *   the pace creeps up (`world.speed`), and the level is checked after every
+ *   QUESTIONS_PER_RUN answers instead of once at the end
  * @param {Function} [spec.hudExtra]  (world) => extra HUD strings, shown first
  * @param {Function} [spec.result]    (world, {correct, asked}) => {icon, key,
  *   vars, feat} | null - the game's own line on the results screen, and the
@@ -157,6 +192,7 @@ export function arcadeGame(spec) {
   const { gameKey, emoji, width, height, createWorld, step, draw } = spec;
   const keyInput = spec.keyInput ?? defaultKeyInput;
   const hasLives = spec.lives !== false;
+  const hasEndless = spec.endless === true;
 
   return function render(container) {
     let phase = "idle"; // idle | running | finished
@@ -167,6 +203,12 @@ export function arcadeGame(spec) {
     let pendingInput = null;
     let runResult = null;
     let paused = false;
+    let countdown = 0; // seconds of "3-2-1" left after a resume
+    let runType = hasEndless ? readRunType() : "fixed";
+    let baseSpeed = 0;
+    // The current window of QUESTIONS_PER_RUN answers (endless play judges the level per window).
+    let windowCorrect = 0;
+    let windowAsked = 0;
     let hudVersion = -1;
     let colors = null;
     let runLevel = 0;
@@ -195,17 +237,17 @@ export function arcadeGame(spec) {
     const stage = el("div.kmg-stage.kmg-arcade");
     shell.slots.extraSlot.append(stage, recordedCaption());
 
-    const bestKey = `kmg.best.${gameKey}`;
+    const bestKey = () => `kmg.best.${gameKey}${runType === "endless" ? ".endless" : ""}`;
     const readBest = () => {
       try {
-        return Number(localStorage.getItem(bestKey)) || 0;
+        return Number(localStorage.getItem(bestKey())) || 0;
       } catch {
         return 0;
       }
     };
     const writeBest = (value) => {
       try {
-        localStorage.setItem(bestKey, String(value));
+        localStorage.setItem(bestKey(), String(value));
       } catch {
         /* the record just will not survive a reload */
       }
@@ -263,13 +305,65 @@ export function arcadeGame(spec) {
       ctx.clearRect(0, 0, width, height);
       draw(ctx, world, colors);
       if (paused) {
-        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        // A light veil and a banner at the top: the question and every answer
+        // on the field stay readable, because thinking is what a pause is for.
+        ctx.fillStyle = "rgba(0,0,0,0.14)";
         ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = "rgba(0,0,0,0.72)";
+        ctx.fillRect(16, 10, width - 32, 44);
         ctx.fillStyle = "#fff";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        fitText(ctx, t("arcade.paused"), width / 2, height / 2, width - 40, 26);
+        fitText(ctx, t("arcade.paused"), width / 2, 32, width - 56, 22);
+      } else if (countdown > 0) {
+        ctx.fillStyle = "rgba(0,0,0,0.55)";
+        ctx.beginPath();
+        ctx.arc(width / 2, 70, 34, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = `900 40px "Baloo 2", system-ui, sans-serif`;
+        ctx.fillText(String(Math.ceil(countdown)), width / 2, 72);
       }
+    }
+
+    // --- pause ----------------------------------------------------------------
+
+    const pauseButton = el("button.kmg-btn.kmg-btn-ghost.kmg-arcade-pause", {
+      type: "button",
+      onClick: () => togglePause(),
+    });
+
+    function paintPauseButton() {
+      const label = paused ? t("arcade.resume_button") : t("arcade.pause_button");
+      pauseButton.textContent = label;
+      pauseButton.setAttribute("aria-pressed", String(paused));
+      pauseButton.dataset.paused = String(paused);
+    }
+
+    function pause() {
+      if (phase !== "running" || paused) return;
+      paused = true;
+      countdown = 0;
+      pendingInput = null;
+      paintPauseButton();
+      drawFrame();
+    }
+
+    function resume() {
+      if (!paused) return;
+      paused = false;
+      countdown = RESUME_COUNTDOWN;
+      pendingInput = null;
+      lastTime = performance.now();
+      paintPauseButton();
+      sound.playTap();
+    }
+
+    function togglePause() {
+      if (paused) resume();
+      else pause();
     }
 
     // --- input ----------------------------------------------------------------
@@ -277,10 +371,11 @@ export function arcadeGame(spec) {
     function act(input = {}) {
       if (phase !== "running") return;
       if (paused) {
-        paused = false;
-        lastTime = performance.now();
+        resume();
         return;
       }
+      // The 3-2-1 is a breather: a tap in it must not become a flap.
+      if (countdown > 0) return;
       pendingInput = { ...(pendingInput ?? {}), ...input, action: true };
     }
 
@@ -297,6 +392,13 @@ export function arcadeGame(spec) {
     });
     const onKey = (event) => {
       if (phase !== "running") return;
+      // P or Escape: pause / resume, in every arcade game.
+      if (event.key === "p" || event.key === "P" || event.key === "Escape") {
+        if (event.target instanceof HTMLInputElement) return;
+        event.preventDefault();
+        togglePause();
+        return;
+      }
       const input = keyInput(event.key);
       if (!input) return;
       // Space and the arrows would otherwise scroll the page away from the game.
@@ -306,10 +408,7 @@ export function arcadeGame(spec) {
     };
     document.addEventListener("keydown", onKey);
     const onVisibility = () => {
-      if (document.visibilityState === "hidden" && phase === "running") {
-        paused = true;
-        drawFrame();
-      }
+      if (document.visibilityState === "hidden" && phase === "running") pause();
     };
     document.addEventListener("visibilitychange", onVisibility);
     const onResize = () => sizeCanvas();
@@ -328,7 +427,10 @@ export function arcadeGame(spec) {
       // would teleport the bird through a wall.
       const dt = Math.min(0.034, Math.max(0, (now - lastTime) / 1000));
       lastTime = now;
-      if (!paused) {
+      if (countdown > 0 && !paused) {
+        countdown = Math.max(0, countdown - dt);
+        pendingInput = null;
+      } else if (!paused) {
         const events = step(world, dt, pendingInput ?? { action: false });
         pendingInput = null;
         for (const event of events) handleEvent(event);
@@ -347,6 +449,9 @@ export function arcadeGame(spec) {
       newRecord = false;
       runResult = null;
       paused = false;
+      countdown = 0;
+      windowCorrect = 0;
+      windowAsked = 0;
       pendingInput = null;
       colors = themeColors();
       const lang = getLanguage();
@@ -356,7 +461,11 @@ export function arcadeGame(spec) {
         hero: heroEmoji(),
         readyText: t(`${gameKey}.tap_to_start`),
         lang,
+        // Endless play: no question limit (the world's own end test is
+        // `resolved >= maxQuestions`, which Infinity never reaches).
+        ...(runType === "endless" ? { maxQuestions: Infinity } : {}),
       });
+      baseSpeed = typeof world.speed === "number" ? world.speed : 0;
       phase = "running";
       lastCssWidth = 0;
       paint();
@@ -381,6 +490,32 @@ export function arcadeGame(spec) {
       else if (event.type === "summit" || event.type === "finish") {
         sound.playFanfare();
         bigCelebration();
+      }
+    }
+
+    /**
+     * Endless play, after every answer: a heart back for a streak, a slightly
+     * faster pace, and - once a window of QUESTIONS_PER_RUN answers is full -
+     * the level decision a fixed run makes at its end (so a long run still
+     * levels the child up, and the next questions come from the new level).
+     */
+    function endlessAfterAnswer(isCorrect) {
+      windowAsked += 1;
+      if (isCorrect) windowCorrect += 1;
+      if (isCorrect && hasLives && combo > 0 && combo % HEART_EVERY === 0 && world.lives < LIVES) {
+        world.lives += 1;
+        sound.playBadge();
+      }
+      if (baseSpeed) world.speed = baseSpeed * rampFor(asked);
+      if (windowAsked >= QUESTIONS_PER_RUN) {
+        if (windowCorrect > state.arcadeBest) {
+          state.arcadeBest = windowCorrect;
+          saveCurrentProfile();
+        }
+        const result = adaptAfterRound(gameKey, windowCorrect, windowAsked);
+        if (result.leveledUp || result.leveledDown) runLevel = getLevel(gameKey);
+        windowAsked = 0;
+        windowCorrect = 0;
       }
     }
 
@@ -413,6 +548,7 @@ export function arcadeGame(spec) {
         adaptLevel: false,
         score: false,
       });
+      if (runType === "endless") endlessAfterAnswer(isCorrect);
       world.hudVersion += 1;
     }
 
@@ -423,7 +559,10 @@ export function arcadeGame(spec) {
         writeBest(correct);
         newRecord = correct > 0;
       }
-      if (correct > state.arcadeBest) {
+      // A fixed run's score is its twelve answers; an endless run records its
+      // best window of twelve instead (endlessAfterAnswer), so a long run
+      // cannot buy the "arcade10" badge with ten right answers out of forty.
+      if (runType === "fixed" && correct > state.arcadeBest) {
         state.arcadeBest = correct;
         saveCurrentProfile();
       }
@@ -436,8 +575,11 @@ export function arcadeGame(spec) {
         saveCurrentProfile();
       }
       sound.playTimeUp();
-      // One level decision per run, like the timed games.
-      adaptAfterRound(gameKey, correct, asked);
+      // One level decision per run, like the timed games. An endless run
+      // already decided after every full window; what is left is judged only
+      // when it is at least half a window.
+      if (runType === "fixed") adaptAfterRound(gameKey, correct, asked);
+      else if (windowAsked >= QUESTIONS_PER_RUN / 2) adaptAfterRound(gameKey, windowCorrect, windowAsked);
       paint();
     }
 
@@ -466,7 +608,7 @@ export function arcadeGame(spec) {
         hudStats.append(el("span.kmg-arcade-lives", { text: hearts, title: t("arcade.lives") }));
       }
       hudStats.append(
-        el("span.kmg-arcade-stat", { text: `✅ ${correct}/${QUESTIONS_PER_RUN}` }),
+        el("span.kmg-arcade-stat", { text: runType === "endless" ? `✅ ${correct}` : `✅ ${correct}/${QUESTIONS_PER_RUN}` }),
         el("span.kmg-arcade-stat", { text: `x${multiplier}` }),
         el("span.kmg-arcade-stat", { text: `🌟 ${runPoints}` }),
       );
@@ -500,12 +642,39 @@ export function arcadeGame(spec) {
       return row;
     }
 
+    function runTypeSwitch() {
+      const row = el("div.kmg-race-segmented.kmg-arcade-runtypes", { role: "group", "aria-label": t("arcade.run_label") });
+      for (const [value, labelKey] of [
+        ["endless", "arcade.run_endless"],
+        ["fixed", "arcade.run_fixed"],
+      ]) {
+        row.append(
+          el(`button.kmg-race-segment-btn${runType === value ? ".is-active" : ""}`, {
+            type: "button",
+            text: t(labelKey, { questions: QUESTIONS_PER_RUN }),
+            "aria-pressed": String(runType === value),
+            dataset: { run: value },
+            onClick: () => {
+              runType = value;
+              writeRunType(value);
+              sound.playTap();
+              paint();
+            },
+          }),
+        );
+      }
+      return row;
+    }
+
     function paintIdle() {
       const best = readBest();
       append(
         stage,
         el("p.kmg-answer-label", { text: t("arcade.mode_label") }),
         modeSwitch(),
+        hasEndless ? el("p.kmg-answer-label", { text: t("arcade.run_label") }) : null,
+        hasEndless ? runTypeSwitch() : null,
+        hasEndless && runType === "endless" ? el("p.kmg-caption", { text: t("arcade.endless_how", { hearts: HEART_EVERY }) }) : null,
         el("div.kmg-intro", {}, [el("p", { text: t(`${gameKey}.how_to`, { questions: QUESTIONS_PER_RUN, lives: LIVES }) })]),
         best
           ? el("div.kmg-banner.kmg-banner-ok", {}, [
@@ -529,8 +698,9 @@ export function arcadeGame(spec) {
         hudStats,
         el("div.kmg-arcade-canvaswrap", {}, [canvas]),
         el("div.kmg-arcade-foot", {}, [
-          el("p.kmg-caption.kmg-arcade-hint", { text: t(`${gameKey}.controls`) }),
-          el("button.kmg-btn.kmg-btn-ghost", {
+          el("p.kmg-caption.kmg-arcade-hint", { text: `${t(`${gameKey}.controls`)} · ${t("arcade.pause_hint")}` }),
+          pauseButton,
+          el("button.kmg-btn.kmg-btn-ghost.kmg-arcade-stop", {
             type: "button",
             text: t("arcade.stop_button"),
             onClick: () => {
@@ -541,6 +711,7 @@ export function arcadeGame(spec) {
         ]),
       );
       stage.append(play);
+      paintPauseButton();
       paintHud();
     }
 

@@ -27,7 +27,7 @@ const weeg = await import("../../web/js/games/weeg.js");
 const machine = await import("../../web/js/games/machine.js");
 const bouw = await import("../../web/js/games/bouw.js");
 
-const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7];
+const LEVELS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 const S = state.state;
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 
@@ -656,7 +656,7 @@ test("Getallenbouwer: no recipe has a step that just gives a number back (100 ×
 });
 
 test("Getallenbouwer: the hands grow from three cards to six, and from + − to all four operations", () => {
-  assert.deepEqual(LEVELS.map((level) => bouw.LEVEL_RULES[level].cards), [3, 3, 4, 4, 4, 4, 5, 6]);
+  assert.deepEqual(LEVELS.map((level) => bouw.LEVEL_RULES[level].cards), [3, 3, 4, 4, 4, 4, 5, 6, 6, 6]);
   assert.deepEqual(bouw.LEVEL_RULES[0].ops, ["+", "−"]);
   assert.ok(!bouw.LEVEL_RULES[2].ops.includes("÷"));
   assert.ok(bouw.LEVEL_RULES[3].ops.includes("÷"));
@@ -764,7 +764,7 @@ test("The four thinking games are real, levelled games with a name, title, intro
   for (const game of ["duel", "weeg", "machine", "bouw"]) {
     assert.ok(state.GAME_KEYS.includes(game), game);
     assert.ok(state.PUZZLE_GAMES.has(game), `${game} is a puzzle game`);
-    assert.equal(state.getMaxLevel(game), 7);
+    assert.equal(state.getMaxLevel(game), 9, "round 21: the thinking games go on to 9");
     for (const lang of ["nl", "en"]) {
       for (const key of [`game.${game}.name`, `${game}.title`, `${game}.tagline`, `${game}.intro`, `nav.${game}`]) {
         assert.ok(TRANSLATIONS[lang][key], `${lang} ${key}`);

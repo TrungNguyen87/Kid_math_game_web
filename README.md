@@ -1,10 +1,12 @@
 # Reken- & Leesspellen voor Groep 6, 7 & 8
 
 Twenty-six maths, reading, arcade, puzzle and strategy games for Dutch
-primary-school children aged roughly 9–12 (groep 6, 7 and 8), in Dutch and
-English, with eight difficulty levels each — the top two at groep 8 level —
-plus one-minute learning bites, a star road of rewards for climbing, and a
-dashboard for parents.
+children aged roughly 9–13 (groep 6, 7 and 8, and on into secondary school),
+in Dutch and English, with ten difficulty levels (0–9) in the maths, thinking,
+puzzle and arcade games — levels 6–7 at groep 8, levels 8–9 at secondary-school
+(US grade 8) — plus a Boss Arena, one-minute learning bites, a star road of
+rewards for climbing, and a dashboard for parents. A page inside the app,
+**📘 Zo werkt het spel / How the game works**, explains all of it to the child.
 
 **Play:** https://trungnguyen87.github.io/Kid_math_game_web/
 *(after the one-time setup in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §4)*
@@ -33,8 +35,8 @@ opened. Nothing a child types or answers ever leaves their device.
 | 🔍 | **Leesdetective** | Reading comprehension: short texts, three questions each, one reading skill per question |
 | 🧙 | **Woordenschat Wizard** | Vocabulary: opposites, synonyms, words in context, groep 8 idioms and proverbs |
 | 🌪️ | **Spellingstorm** | Spelling: from *hond/hont* to d/t, ’t kofschip and *gebeurd/gebeurt* (English: homophones and tricky words) |
-| 🐦 | **Fladdervogel** | Arcade: tap to fly through the gap with the right answer (sums or words) |
-| 🦸 | **Sprongheld** | Arcade: a runner who jumps into the block with the right answer (sums or words) |
+| 🐦 | **Fladdervogel** | Arcade: tap to fly through the gap with the right answer (sums or words). Endless by default, with a pause button |
+| 🦸 | **Sprongheld** | Arcade: a runner who jumps into the block with the right answer (sums or words). Endless by default, with a pause button |
 | 🌋 | **Lavatoren** | Arcade: an obstacle tower — jump onto the platform with the right answer before the lava catches up |
 | 🏎️ | **Turbokart** | Arcade: a kart race — steer over the boost pad with the right answer, dodge bananas, beat three rivals |
 | 🧩 | **Rekendoku** | Puzzle: a cage logic puzzle (3×3 to 6×6) solved with +, −, × and :, with a 💡 tip that lists what fits a cage |
@@ -60,18 +62,63 @@ and bracketing it. Each has a 💡 that costs something (a win with it stays on
 the level), and each says *why* after a loss or a wrong answer, using the
 numbers of that very puzzle.
 
-Every game has eight levels, 0-7. Levels 6 and 7 (*Kampioen* and *Legende*)
-are groep 8: fractions times fractions, circles, litres, VAT and interest,
-the order of operations, negative numbers, argumentative texts, idioms and
-verb spelling. A game gets harder after three correct answers in a row, easier
-after two wrong ones, and a child can also just tap the level they want.
+Every maths, thinking, puzzle and arcade game has ten levels, 0-9 (the three
+reading and language games stop at 7). Levels 6 and 7 (*Kampioen* and
+*Legende*) are groep 8: fractions times fractions, circles, litres, VAT and
+interest, the order of operations, negative numbers. **Levels 8 and 9
+(*Professor* and *Genie*, round 21) are secondary-school maths — roughly US
+grade 8 / klas 2** — see below. A game gets harder after three correct answers
+in a row, easier after two wrong ones, and a child can also just tap the level
+they want. A child who had finished level 7 in a game is no longer "at the
+top": mastering level 7 now pays its bonus and stars and leads on to level 8.
+
+### Levels 8 and 9 — grade-8 maths
+
+| Game | Professor (8) and Genie (9) ask for |
+|---|---|
+| Tafel Monster | powers and roots (2⁹, √729, ∛1331), mental tricks (99 × 37, 47 × 53 = 50² − 3²), long exact divisions |
+| Breuken Baas | dividing fractions, mixed numbers, three-term sums with three denominators, brackets and the order of operations with fractions |
+| Meten is Weten | m², ha, m³ and litre conversions, scientific notation (also negative exponents), density, flow rates, a night train past midnight |
+| Procenten Puzzel | a rise then a fall, the price before VAT or a rise, two discounts in a row, interest on interest (2 and 3 years), a percentage of a percentage |
+| Het X-Mysterie | x on both sides with negative answers, brackets on both sides, fractions, negative coefficients, **systems of two equations** (also as a word problem), `x² + bx = c` |
+| Meetkunde Meesters | Pythagoras (with a drawing), trapezoids, polygon angles, **cylinders and spheres**, the distance between two points, an isosceles triangle's area |
+| Verhoudingen & Snelheid | inverse proportion, km/h ↔ m/s, three-part ratios, map areas, two cars driving towards each other, **average speed** there and back, working together, mixtures |
+| Getallen Universum | exponent laws, scientific notation, negative exponents, order of operations with negatives and powers, roots between two whole numbers |
+| Logica Lab | function machines (also backwards), tables of values (a straight line), triangular, prime, quadratic and `3x − k` sequences |
+| Getallenjacht, Code Kraker, Bliksemronde | primes past 100, odd squares, twin primes; a five- then six-digit code; one-line powers, roots and `(m − d)(m + d)` |
+| Puzzle and thinking games | bigger boards and fewer clues (Rekendoku), tables 4–13 and 5–15 on a tall board with five in a row (Tafeltactiek), break-even and profit-percentage questions (Pretparkbaas), taller Telduel rules, four-fruit Weegpuzzels with bigger multiples, longer calculator routes, a one-big-card Getallenbouwer |
+
+Every wrong answer at these levels shows a **worked solution built from that
+question's own numbers** (`💡 Zo kan het: 47 × 53 = 50² − 3² = 2500 − 9 = 2491`).
+
+### Endless play and pause (the arcade games)
+
+Fladdervogel and Sprongheld no longer stop after twelve questions: **endless**
+is the default (the old 12-question run is one tap away). A run ends when the
+hearts are gone or the child presses *Stop*; a heart comes back after five
+right answers in a row, the pace creeps up (at most +30%), and the level is
+judged after every twelve answers rather than once at the end, so a long run
+still levels the child up. **Every arcade game has a pause**: the ⏸ button,
+**P** or **Esc**. The field stands still but the question and the answers stay
+readable (a pause is for thinking), and resuming counts **3 – 2 – 1** first so
+nobody is thrown into the middle of a jump. A hidden tab pauses by itself.
+
+### 🐲 The Boss Arena
+
+A boss for every level from 3 to 9, each asking questions from that level,
+mixed from all eight maths games (one number box, no clock; the boss has six
+hit points, the child three hearts). A boss opens when the child has reached
+its level in a maths game; the first win pays coins and a trophy once, a
+rematch is practice and pays nothing. Seven trophies and two badges.
 
 ## Why keep coming back
 
-Every correct answer pays coins for the **reward shop**: 58 characters, 53
-stickers, 19 special gifts and 8 colour themes that recolour the whole app —
-a few of them only for children who reach groep 8's level 6 or 7, and twelve
-only on the star road.
+Every correct answer pays coins for the **reward shop**: 65 characters, 63
+stickers, 20 special gifts and 10 colour themes that recolour the whole app —
+a few of them only for children who reach groep 8's level 6 or 7 (or the
+Professor and Genie levels 8 and 9), seventeen only on the star road, and seven
+boss trophies only in the arena. The 3D Champion still asks for level 7
+everywhere; a new **3D Genius** asks for every game at its top.
 Tap 🎯 on an item to make it your savings goal; the sidebar then shows how
 close you are.
 
@@ -82,10 +129,10 @@ On top of that:
 - **Three daily quests** (a bit of effort, a bit of skill, a bit of variety),
   each paying bonus coins. Finish all three and the day's **treasure chest**
   opens: more coins plus one of 12 treasures that can never be bought.
-- A **days-in-a-row** streak and **43 badges**.
+- A **days-in-a-row** streak and **47 badges**.
 - **The star road (Sterrenpad)**: mastering a level earns stars — one for
-  the easy levels, up to four at groep 8 — and a road of rewards is claimed
-  with them, twelve of which can never be bought. Replaying a mastered level
+  the easy levels, up to four at groep 8, five at level 8 — and a road of
+  rewards is claimed with them, seventeen of which can never be bought. Replaying a mastered level
   earns no stars, so the fastest way along the road is always up. Wherever a
   child practises a mastered level (under the answer, on every results
   screen) the game offers the level above in one tap.

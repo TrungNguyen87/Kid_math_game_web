@@ -13,6 +13,7 @@ import {
   GAME_KEYS,
   GROEP8_LEVEL,
   PUZZLE_GAMES,
+  SECONDARY_LEVEL,
   READING_GAMES,
   canEarnAtLevel,
   getLevel,
@@ -28,7 +29,9 @@ import {
  *      nearest level that still pays.
  *   2. "groep8" - a game at the old top (level 5) that has never been to
  *      groep 8: the new levels are waiting.
- *   3. "new" - a game never tried: reading first (reading is what round 18
+ *   3. "secondary" - (round 21) a game sitting on its Legend level (7): the
+ *      secondary-school levels 8 and 9 are waiting.
+ *   4. "new" - a game never tried: reading first (reading is what round 18
  *      wanted more of), then the arcade games, then the puzzle and strategy
  *      games (round 19), then anything else.
  *   4. "lowest" - otherwise, the tried game with the lowest level.
@@ -46,6 +49,14 @@ export function nextChallenge() {
     const level = getLevel(game);
     if (state.gamesTried.has(game) && level === GROEP8_LEVEL - 1 && !isLevelCleared(game, level)) {
       return { kind: "groep8", game, level: GROEP8_LEVEL };
+    }
+  }
+  // Round 21: a game whose Legend level (7) is mastered is the doorway to the
+  // secondary-school levels - say so before sending anyone to a new game.
+  for (const game of GAME_KEYS) {
+    const level = getLevel(game);
+    if (state.gamesTried.has(game) && level === SECONDARY_LEVEL - 1 && !isLevelCleared(game, level) && level < getMaxLevel(game)) {
+      return { kind: "secondary", game, level: SECONDARY_LEVEL };
     }
   }
   const untried = GAME_KEYS.filter((game) => !state.gamesTried.has(game));

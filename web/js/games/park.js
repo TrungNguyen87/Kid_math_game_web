@@ -267,6 +267,38 @@ const KINDS = {
     const total = (a + b) * unit;
     return { vars: { total, a, b }, answer: a * unit, unit: "money", wrong: [b * unit, total / 2, a * 10] };
   },
+  // --- round 21 (levels 8 and 9) ---
+  breakeven: (lang) => {
+    const cost = choice([120, 150, 200, 240, 300, 360, 400]);
+    const fee = choice([4, 5, 6, 8, 10]);
+    const each = choice([1, 2, 3].filter((c) => c < fee));
+    const answer = Math.ceil(cost / (fee - each));
+    return { vars: { cost, fee: money(fee, lang), each: money(each, lang) }, answer, unit: "number", wrong: [Math.ceil(cost / fee), answer + 5, Math.round(cost / each)] };
+  },
+  profitpct: (lang) => {
+    const buy = choice([20, 40, 50, 80, 100, 200]);
+    const pct = choice([10, 20, 25, 50]);
+    const sell = (buy * (100 + pct)) / 100;
+    return { vars: { buy, sell: money(sell, lang) }, answer: pct, unit: "percent", wrong: [sell - buy, pct * 2, Math.round((100 * (sell - buy)) / sell)] };
+  },
+  reversevat: (lang) => {
+    const base = choice([100, 200, 300, 400, 500, 800]);
+    const incl = (base * 121) / 100;
+    return { vars: { incl: money(incl, lang) }, answer: base, unit: "money", wrong: [incl - 21, Math.round((incl * 79) / 100), incl - (incl * 21) / 100] };
+  },
+  compound: (lang) => {
+    const amount = choice([1000, 2000, 3000, 4000]);
+    const pct = choice([10, 20]);
+    const answer = (amount * (100 + pct) ** 2) / 10000;
+    return { vars: { amount, pct }, answer, unit: "money", wrong: [amount + 2 * ((amount * pct) / 100), amount * (1 + (2 * pct) / 100) + 1, answer + 100] };
+  },
+  twodiscounts: (lang) => {
+    const price = choice([100, 200, 400, 500]);
+    const p = choice([20, 50]);
+    const q = choice([10, 25]);
+    const answer = (price * (100 - p) * (100 - q)) / 10000;
+    return { vars: { price, p, q }, answer, unit: "money", wrong: [(price * (100 - p - q)) / 100, answer + 10, price - (price * p) / 100] };
+  },
   mapscale: (lang) => {
     const s = choice([500, 1000, 2000]);
     const cm = randInt(2, 9);
@@ -284,6 +316,10 @@ export const LEVEL_KINDS = {
   5: ["percentof", "ridecard", "average", "discount"],
   6: ["profit", "vat", "increase", "percentof"],
   7: ["payback", "ratio", "mapscale", "profit"],
+  // Round 21: money maths from secondary school - break-even, profit as a
+  // percentage, price rises that compound, and the price before VAT.
+  8: ["breakeven", "profitpct", "reversevat", "payback"],
+  9: ["compound", "breakeven", "profitpct", "twodiscounts"],
 };
 
 const VISITORS = ["🧒", "👧", "👦", "👩", "👨", "👵", "👴", "🙋", "🧑", "👱"];
@@ -293,7 +329,7 @@ const VISITORS = ["🧒", "👧", "👦", "👩", "👨", "👵", "👴", "🙋"
  * options (4 formatted strings), answerText, visitor }.
  */
 export function parkQuestion(level, lang = getLanguage()) {
-  const kinds = LEVEL_KINDS[Math.max(0, Math.min(7, level))];
+  const kinds = LEVEL_KINDS[Math.max(0, Math.min(9, level))];
   const kind = choice(kinds);
   const q = KINDS[kind](lang);
   const round2 = (v) => Math.round(v * 100) / 100;

@@ -32,11 +32,19 @@ const GRID_ROWS = 4;
 const LIVES = 3;
 
 // Seconds on the clock per level - it gets *shorter* as the rules get harder.
-const LEVEL_SECONDS = { 0: 75, 1: 70, 2: 60, 3: 55, 4: 50, 5: 45, 6: 45, 7: 42 };
+const LEVEL_SECONDS = { 0: 75, 1: 70, 2: 60, 3: 55, 4: 50, 5: 45, 6: 45, 7: 42, 8: 42, 9: 40 };
 
 const PRIMES = new Set([
   2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97,
 ]);
+
+/** Trial division, for the secondary-school levels whose numbers pass 100. */
+const isPrime = (n) => {
+  if (n < 2) return false;
+  for (let d = 2; d * d <= n; d++) if (n % d === 0) return false;
+  return true;
+};
+const isPerfectSquare = (n) => Math.trunc(Math.sqrt(n)) ** 2 === n;
 
 const digitSum = (n) =>
   String(n)
@@ -98,11 +106,31 @@ export function rulesForLevel(level) {
       ["multiple_both", { a: 4, b: 6 }, (n) => n % 12 === 0, [1, 150]],
     ];
   }
+  if (level === 7) {
+    return [
+      ["cube", {}, (n) => Math.round(Math.cbrt(n)) ** 3 === n, [1, 130]],
+      ["factor_of", { n: 120 }, (n) => 120 % n === 0, [1, 125]],
+      ["multiple_both", { a: 6, b: 8 }, (n) => n % 24 === 0, [1, 200]],
+      ["prime_between", { lo: 50, hi: 99 }, (n) => n >= 50 && n <= 99 && PRIMES.has(n), [40, 110]],
+    ];
+  }
+  // Round 21: secondary school - primes past 100, "a square AND ...", numbers
+  // with a given set of factors, and the digit sum used as a divisibility test.
+  if (level === 8) {
+    return [
+      ["prime_between", { lo: 100, hi: 160 }, (n) => n >= 100 && n <= 160 && isPrime(n), [90, 170]],
+      ["multiple_both", { a: 8, b: 12 }, (n) => n % 24 === 0, [1, 240]],
+      ["factor_of", { n: 180 }, (n) => 180 % n === 0, [1, 190]],
+      ["square_odd", {}, (n) => isPerfectSquare(n) && n % 2 === 1, [1, 260]],
+      ["div_by_9", {}, (n) => n % 9 === 0, [100, 300]],
+    ];
+  }
   return [
-    ["cube", {}, (n) => Math.round(Math.cbrt(n)) ** 3 === n, [1, 130]],
-    ["factor_of", { n: 120 }, (n) => 120 % n === 0, [1, 125]],
-    ["multiple_both", { a: 6, b: 8 }, (n) => n % 24 === 0, [1, 200]],
-    ["prime_between", { lo: 50, hi: 99 }, (n) => n >= 50 && n <= 99 && PRIMES.has(n), [40, 110]],
+    ["prime_between", { lo: 150, hi: 250 }, (n) => n >= 150 && n <= 250 && isPrime(n), [140, 260]],
+    ["multiple_all", { a: 4, b: 6, c: 9 }, (n) => n % 36 === 0, [1, 400]],
+    ["factor_of", { n: 360 }, (n) => 360 % n === 0, [1, 370]],
+    ["cube_or_square", {}, (n) => isPerfectSquare(n) || Math.round(Math.cbrt(n)) ** 3 === n, [1, 400]],
+    ["twin_prime", {}, (n) => isPrime(n) && (isPrime(n - 2) || isPrime(n + 2)), [3, 200]],
   ];
 }
 

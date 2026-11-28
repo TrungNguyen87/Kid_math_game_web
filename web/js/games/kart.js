@@ -34,7 +34,7 @@ export const BASE_SPEED = 30;
 export const LANES = [-0.62, 0, 0.62];
 const STEER_SPEED = 4.2;
 /** Seconds between two gates at the base speed: more reading time at the low levels. */
-export const readingTime = (level) => [9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5][Math.max(0, Math.min(7, level))];
+export const readingTime = (level) => [9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5, 5.2, 5][Math.max(0, Math.min(9, level))];
 export const gapFor = (level) => BASE_SPEED * readingTime(level);
 const START_RUN = 150;
 const VIEW = 230;

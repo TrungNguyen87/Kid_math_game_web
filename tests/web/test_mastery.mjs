@@ -63,19 +63,26 @@ function levelDown(game) {
 // Levels 0-7
 // ---------------------------------------------------------------------------
 
-test("every game runs 0-7, and the difficulty labels name levels 6 and 7 as groep 8", () => {
+test("games run 0-9 (the reading games 0-7), and the difficulty labels name 6-7 as groep 8 and 8-9 as secondary school", () => {
   assert.equal(state.MIN_LEVEL, 0);
-  assert.equal(state.MAX_LEVEL, 7);
+  assert.equal(state.MAX_LEVEL, 9);
   assert.equal(state.MASTER_LEVEL, 5);
   assert.equal(state.GROEP8_LEVEL, 6);
-  for (const game of state.GAME_KEYS) assert.equal(state.getMaxLevel(game), 7, game);
-  assert.deepEqual(uiBits.getLevels("tafel"), [0, 1, 2, 3, 4, 5, 6, 7]);
-  assert.equal(uiBits.DIFFICULTY_KEYS.length, 8);
+  assert.equal(state.LEGEND_LEVEL, 7);
+  assert.equal(state.SECONDARY_LEVEL, 8);
+  for (const game of state.GAME_KEYS) {
+    assert.equal(state.getMaxLevel(game), state.READING_GAMES.has(game) ? 7 : 9, game);
+  }
+  assert.deepEqual(uiBits.getLevels("tafel"), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(uiBits.getLevels("lezen"), [0, 1, 2, 3, 4, 5, 6, 7]);
+  assert.equal(uiBits.DIFFICULTY_KEYS.length, 10);
   for (const lang of ["nl", "en"]) {
     for (const key of uiBits.DIFFICULTY_KEYS) assert.ok(TRANSLATIONS[lang][key], `${lang} ${key}`);
     assert.match(TRANSLATIONS[lang]["common.difficulty_champion"], /groep 8/);
     assert.match(TRANSLATIONS[lang]["common.difficulty_legend"], /groep 8/);
+    assert.match(TRANSLATIONS[lang]["common.difficulty_professor"], /(klas 2|grade 8)/);
   }
+  assert.deepEqual([6, 7, 8, 9].map(uiBits.levelIcon), ["🎓", "🎓", "🔬", "🔬"]);
 });
 
 test("the new games are real, levelled games: in GAME_KEYS, with a name, title and intro in both languages", () => {
@@ -164,7 +171,9 @@ test("nextPayingLevel points a child on a mastered level to the nearest level th
   assert.equal(state.canEarnAtLevel("algebra", 0), false);
   assert.equal(state.nextPayingLevel("algebra", 0), 3, "skips 1 and 2, which are mastered too");
   assert.equal(state.nextPayingLevel("algebra", 3), 4);
-  assert.equal(state.nextPayingLevel("algebra", 7), null, "nothing above the top");
+  assert.equal(state.nextPayingLevel("algebra", 9), null, "nothing above the top");
+  assert.equal(state.nextPayingLevel("lezen", 7), null, "the reading games stop at 7");
+  assert.equal(state.nextPayingLevel("algebra", 7), 8, "level 7 is no longer the top for a maths game");
 });
 
 test("the next challenge: climbing off a mastered level comes first, then groep 8, then new games (reading first), then the lowest", () => {
@@ -193,7 +202,7 @@ test("the next challenge: climbing off a mastered level comes first, then groep 
   assert.deepEqual(progress.nextChallenge(), { kind: "climb", game: "breuken", level: 2 });
 });
 
-test("the level passport stamps mastered levels, marks the current one, and has 8 cells per game", () => {
+test("the level passport stamps mastered levels, marks the current one, and has 10 cells per game (8 for the reading games)", () => {
   freshPlayer();
   state.setLevel("spelling", 0);
   levelUp("spelling");
@@ -201,7 +210,7 @@ test("the level passport stamps mastered levels, marks the current one, and has 
   const row = progress.levelPassport().find((r) => r.game === "spelling");
   assert.deepEqual(row.cells, ["cleared", "cleared", "current", "open", "open", "open", "open", "open"]);
   assert.equal(row.cleared, 2);
-  for (const r of progress.levelPassport()) assert.equal(r.cells.length, 8, r.game);
+  for (const r of progress.levelPassport()) assert.equal(r.cells.length, state.READING_GAMES.has(r.game) ? 8 : 10, r.game);
   assert.equal(state.masteredLevelCount(), 2);
 });
 
@@ -279,7 +288,8 @@ test("clearing all profiles resets the round-18 fields too", () => {
 test("raising the top level moved no existing goal: mythic items still unlock at level 5", () => {
   freshPlayer();
   for (const game of state.GAME_KEYS) state.setLevel(game, 0);
-  const mythic = rewards.REWARD_DEFS.filter((d) => d.tier === "mythic" && !d.id.startsWith("avatar_crystal") && !d.id.startsWith("avatar_rocket") && d.id !== "gift_golden_book");
+  // `since` marks the round-21 additions, which were never promised at level 5.
+  const mythic = rewards.REWARD_DEFS.filter((d) => d.tier === "mythic" && !d.since && !d.id.startsWith("avatar_crystal") && !d.id.startsWith("avatar_rocket") && d.id !== "gift_golden_book");
   assert.ok(mythic.length >= 10);
   for (const def of mythic) assert.equal(def.minLevel, 5, def.id);
   state.setLevel("tafel", 5);

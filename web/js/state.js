@@ -16,9 +16,17 @@
  */
 export const MIN_LEVEL = 0; // level 0 is the extra-gentle warm-up tier
 // Levels 0-5 are the groep 6/7 curve every game has always had; 6 and 7
-// (round 18) are groep 8 - "Kampioen" and "Legende". Every game, Tafel
-// Monster included, now runs 0-7.
-export const MAX_LEVEL = 7;
+// (round 18) are groep 8 - "Kampioen" and "Legende". Round 21 added 8 and 9,
+// "Professor" and "Genie": secondary-school (US grade 8 / klas 2) maths, for
+// children who had finished everything else. MAX_LEVEL is the highest level
+// any game has; getMaxLevel(gameKey) is the one to ask for a particular game.
+export const MAX_LEVEL = 9;
+/** The old top level: the Legend badge and the legend rewards stay promised here. */
+export const LEGEND_LEVEL = 7;
+/** The first secondary-school level ("Professor"). */
+export const SECONDARY_LEVEL = 8;
+/** Games whose content stops at the Legend level (reading and language: round 21 was maths). */
+const LEGEND_CAPPED_GAMES = new Set(["lezen", "woorden", "spelling"]);
 /**
  * The old top level. Things that were promised at "level 5" before groep 8
  * existed - the mythic rewards, the "level 5" and Reken Meester badges - stay
@@ -494,13 +502,15 @@ export function resetStreak() {
 }
 
 /**
- * A game's own top level. Every game runs 0-7 since round 18 (Tafel Monster
- * used to be the one with 0-6); kept as a function so a game with its own
- * ceiling is still one line, and so no caller goes back to assuming a shared
- * constant.
+ * A game's own top level: 0-9 for the maths, thinking, puzzle and arcade
+ * games (round 21), 0-7 for the three reading and language games, whose
+ * content (texts, vocabulary, spelling rules) was not extended. Kept as a
+ * function, never a shared constant, so a game with its own ceiling is one
+ * line - and so a profile saved when the top was 7 simply has two more levels
+ * to climb: its level-7 children are no longer "at the top".
  */
 export function getMaxLevel(gameKey = null) {
-  return MAX_LEVEL;
+  return gameKey && LEGEND_CAPPED_GAMES.has(gameKey) ? LEGEND_LEVEL : MAX_LEVEL;
 }
 
 export function getLevel(gameKey) {
@@ -510,6 +520,11 @@ export function getLevel(gameKey) {
 /** The highest level the child has reached in any single game so far. */
 export function highestLevelReached() {
   return Math.max(MIN_LEVEL, ...GAME_KEYS.map((k) => getLevel(k)));
+}
+
+/** True once every game is at the Legend level (7) - or at its own top, for the reading games capped below it. */
+export function allGamesAtLegend() {
+  return GAME_KEYS.every((k) => getLevel(k) >= Math.min(LEGEND_LEVEL, getMaxLevel(k)));
 }
 
 /** True once every game is at its own top level. */

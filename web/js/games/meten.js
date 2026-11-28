@@ -11,6 +11,7 @@ import { getLanguage, t } from "../i18n.js";
 import { choice, coinFlip, randInt, range } from "../rng.js";
 import { clockSvg, ratioBarSvg, tapeDiagramSvg } from "../visuals.js";
 import { formatDecimal, formatEuro, typedAnswerGame } from "./common.js";
+import { GRADE8_FIRST_LEVEL, metenProblemGrade8 } from "./grade8.js";
 
 const GAME_KEY = "meten";
 
@@ -36,6 +37,7 @@ export const GROEP8_CONVERSIONS = [
 const GROEP8_STEPS = [0.2, 0.25, 0.4, 0.5, 0.75, 1.2, 1.25, 1.5, 2.4, 2.5, 3.5, 3.75, 4.5];
 
 export function generate(level) {
+  if (level >= GRADE8_FIRST_LEVEL) return metenProblemGrade8(level);
   const lang = getLanguage();
   let answerKind = "int"; // "int" or "euro"
   let visual = null;
@@ -219,6 +221,7 @@ export const render = typedAnswerGame({
   okIcon: "👷",
   badIcon: "🚧",
   tipKey: "meten.why_tip",
+  tipFor: (problem) => problem.tip ?? null,
   generate,
   visuals,
 });

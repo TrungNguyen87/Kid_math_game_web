@@ -9,6 +9,149 @@ rediscover them.
 
 ---
 
+## Session 20 — 28 November 2026
+
+**Branch:** `ccr-31df086f-duoxyz`
+
+### Asked
+
+1. (Standing instruction) read the changelog and memory first.
+2. The owner's son had **finished every level (7) of every game**. Make all
+   levels harder - "for example grade 8 maths for all exercises".
+3. The Flappy-Bird-like game should have **unlimited play and a pause** so a
+   child can think about the answer.
+4. Add a **README page** that explains the game.
+5. Add **something new** to keep the child moving forward. Work alone (no
+   sub-agents).
+
+### Decided
+
+- **New levels, not a re-tune.** "Harder levels" for a child who has finished
+  0-7 has to mean levels 8 and 9, not shifting 0-7 (that would punish every
+  other child and rewrite what the mastery log means). `MAX_LEVEL` is 9;
+  `getMaxLevel(game)` stays 7 only for the three reading games, whose texts
+  and word lists I did not extend (said so in the README). A profile saved at
+  level 7 needs no migration: level 7 is simply no longer the top, so the very
+  next three right answers master it (bonus + 4 stars - it never could) and
+  lead into 8.
+- **"Grade 8" read as US grade 8 / klas 2.** The app already calls levels 6-7
+  "groep 8" (Dutch, age 11-12), so the new tiers are named *Professor* (klas 2)
+  and *Genie*, with a 🔬 icon and a double border so they look different from
+  the groep 8 🎓 ones.
+- **One file for the new curriculum** (`games/grade8.js`), each function
+  returning exactly the problem shape its game already renders, so the games
+  changed by one `if (level >= 8)` line each. Every problem carries a
+  **worked solution built from its own numbers**, shown after a wrong answer via
+  the existing `tipFor` hook; written as arithmetic so it needs almost no
+  translation.
+- **Goalposts did not move** (the rule from the round-18 comments). The Legend
+  items and the 3D Champion still ask for level 7 (`LEGEND_LEVEL`,
+  `allGamesAtLegend()`); everything added this round carries `since: 21` and is
+  ignored by the Champion's "every other reward unlocked" rule. Trap avoided:
+  the new 3D Genius also needs "everything else unlocked", and if the Champion
+  needed the Genius too the two would wait for each other forever - hence
+  `requiresMastery: "genius"` and the `since` filter.
+- **Endless play** (Fladdervogel, Sprongheld; `spec.endless`): no question
+  limit, ends on the last heart or *Stop*; a heart back per 5 right in a row;
+  pace +0.8%/answer capped at +30%. The level is decided per window of 12
+  answers (otherwise a 40-minute run would never level up, and "80% of 40" is a
+  much harsher bar than "80% of 12"). Endless records its best *window* for the
+  `arcade10` badge so ten right out of forty cannot buy it. Lavatoren and
+  Turbokart have a summit / a finish line, so they get the pause but no endless
+  switch.
+- **Pause** (all four arcade games): ⏸ button, **P**, **Esc**. A pause is for
+  thinking, so the first version's heavy dark veil (which hid the answers on the
+  gates) became a light veil plus a banner at the top; the question stays in the
+  HUD. Resuming counts **3-2-1** and a tap during the count never becomes a
+  flap, otherwise "resume" drops the bird mid-fall.
+- **Something new = the Boss Arena** (not just more levels): a boss per level
+  3-9, questions from that level mixed across the maths games, 6 hit points vs
+  3 hearts, no clock. Unlocked by *reaching* the level in any maths game (not
+  by beating the previous boss: a strong child walks straight to their level).
+  Coins + a trophy on the **first** win only; rematches pay nothing; answers are
+  logged through `settleAnswer` with no points and no level change - nothing to
+  farm. Plus: a 5-item level-8/9 shop range, the Neon theme, the 3D Genius, 5 more
+  star-road rewards (200 -> 600 stars; a maths game now gives 25), 4 badges (47).
+- **README page** in the app (`#/readme`, 8 sections, NL + EN) and the same
+  material in the repository README; a "Professor & Genie" topic in Uitleg.
+
+### Found along the way
+
+- **Tafeltactiek cannot have an arbitrary factor range.** Its board must hold
+  every product of the range exactly once in a full rectangle, so the number of
+  distinct products must equal rows x cols. I first picked 2-12 (53 products,
+  prime) and the existing test failed. A search over every range gave only 1-10
+  (6x7), 9-19 (8x8) in the 5-8 column band; relaxing to a tall board gives
+  4-13 = 50 (10x5) and 5-15 = 60 (10x6). Those are levels 8 and 9.
+- **Eight existing tests pinned "the top is 7"** (and four looped over every
+  level for the reading games). They were rewritten for the new rule, not
+  deleted; the loops now run to each game's own top.
+- **My own worked-solution tips were too thin** - a test that requires a tip to
+  mention numbers from its question caught six (e.g. `63/72 − 16/72 = 47/72` for
+  `7/8 − 2/9`, the distance tip that never mentioned the coordinates). They now
+  start from the question's own numbers.
+- **A survived mutant, then fixed**: the quadratic-sequence test only checked the
+  second difference, which `n² + 2n` also satisfies; it now checks the formula.
+- **The old smoke test was ambiguous about "the ghost button"** once the pause
+  button existed (`.kmg-arcade .kmg-btn-ghost` matched two); Stop now has its own
+  class (`kmg-arcade-stop`). Two stale smoke assertions ("tile shows 8 pips / out
+  of 7") were updated; a reading-game tile is asserted to still show 8.
+- **`maxStarsPerGame()` defaulted to the global top**, which would have shown
+  `x / 25` for a reading game that can give 16. Fixed on the star road page.
+- Bliksemronde's "never negative" rule (a speed round is the wrong place to also
+  think about minus) is relaxed from level 8: `−7 × 12`, `(−6)² − 3` are grade-8
+  recall. The arcade games inherit that, so options can be negative there too.
+
+### Verification
+
+- `npm test`: 313/313 (259 before; +54 in `test_round21.mjs`). The new tests
+  recompute every answer from the *printed question* (expression evaluator,
+  regexes over the Dutch templates, substitution into the equations on the
+  scales, brute force showing a level-9 system has exactly one integer solution).
+- Revert-to-fail, each failing for the right reason and passing once restored
+  (`/scratchpad/mutate.sh` applies one mutation, runs the suite, restores):
+  Tafel root answer, successive-percentage formula, Pythagoras answer, system
+  constant, the first-win-only payout, the Champion's `since` rule, a
+  level-by-tapping badge, the reading-game ceiling, the pace cap, the boss
+  "not the same game twice" rule, the quadratic sequence (after strengthening);
+  in the browser: a no-op pause and a missing 3-2-1 (frozen-field and
+  countdown-pixel probes).
+- `npm run lint`; `node --check` on every file under `web/js` and `sw.js`;
+  `npm run check:precache` 77/77.
+- `npm start` + `npm run test:smoke`: "OK - 35 routes", exit 0. The first
+  full run failed on one thing of mine (the 3-2-1 probe sampled Fladdervogel's
+  360-wide field on Sprongheld's 480-wide one); fixed, re-run clean.
+- `npm run test:pages`: 35 routes under `/Kid_math_game_web/`, stamped cache,
+  offline reload. The workflow's two steps (`sed` BUILD_ID stamp,
+  `check_precache.py`) on a scratch copy of `web/` and `tools/`: pass, 77 files.
+- Screenshots checked by eye at 390x844 (level 9 algebra, a wrong answer with its
+  worked solution, the Boss Arena, Tafeltactiek level 9, a paused Fladdervogel).
+
+### Still open
+
+- **Difficulty is untested on a child.** Every range, boss HP (6) and heart
+  count (3), the endless pace and the star-road distances are first drafts
+  (simulation and reachability tests prove they are *possible*, not that they
+  feel right). Watch the son at levels 8-9 and in the arena; the first things to
+  tune are Pythagoras/system question mix, the boss pass rate, and the endless
+  +0.8%/answer.
+- The reading games (Leesdetective, Woordenschat Wizard, Spellingstorm) still
+  stop at level 7. Level 8-9 texts, idioms and spelling would be content work.
+- **Bosses never ask fractions, pairs or multiple choice** (they use one number
+  box), so Breuken Baas never appears in the arena and systems of equations are
+  excluded.
+- Race Mode (`compete`) still clamps to its own level 5; it now lists levels up
+  to 9 in its picker (as it already listed 6-7).
+- The pre-existing quirk from session 19 stands: tapping a level in the picker
+  earns the older level badges (`anyLevelAtLeast`). The four new badges avoid it.
+- Copy (NL + EN) for the new levels, the arena and the README is a first draft by
+  a non-teacher; the worked-solution wording deserves a teacher's eye.
+- The canvas pause banner shows a plain bar for the ⏸ emoji (canvas font); the DOM
+  button shows it properly.
+- Still carried over: the GitHub Actions Node 20 deprecation warning.
+
+---
+
 ## Session 19 — 8 October 2026
 
 **Branch:** `ccr-b3d4a820-h6wdov`

@@ -11,10 +11,12 @@ import { getLanguage, t } from "../i18n.js";
 import { choice, coinFlip, gcd, randInt, range } from "../rng.js";
 import { ratioBarSvg, speedDiagramSvg } from "../visuals.js";
 import { formatEuro, typedAnswerGame } from "./common.js";
+import { GRADE8_FIRST_LEVEL, verhoudingenProblem } from "./grade8.js";
 
 const GAME_KEY = "verhoudingen";
 
 export function generate(level) {
+  if (level >= GRADE8_FIRST_LEVEL) return verhoudingenProblem(level);
   const lang = getLanguage();
   let answerKind = "int";
   let visual = null;
@@ -161,6 +163,7 @@ export const render = typedAnswerGame({
   okIcon: "🏁",
   badIcon: "🚧",
   tipKey: "verhoudingen.why_tip",
+  tipFor: (problem) => problem.tip ?? null,
   generate,
   visuals: (problem) => (problem.visual ? [problem.visual] : []),
 });

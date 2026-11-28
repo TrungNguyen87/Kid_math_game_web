@@ -50,6 +50,11 @@ export const LEVEL_RULES = {
   5: { lo: 1, hi: 9, rows: 6, cols: 6, need: 4, options: 4, random: 0.1, block: true, lookahead: true },
   6: { lo: 1, hi: 9, rows: 6, cols: 6, need: 4, options: 4, random: 0.04, block: true, lookahead: true },
   7: { lo: 1, hi: 10, rows: 6, cols: 7, need: 4, options: 4, random: 0, block: true, lookahead: true },
+  // Round 21: tables from 4 to 13 and then from 5 to 15, on a tall board (the
+  // board must hold every product exactly once, so its size is the number of
+  // distinct products: 50 = 10 x 5, 60 = 10 x 6), and finally five in a row.
+  8: { lo: 4, hi: 13, rows: 10, cols: 5, need: 4, options: 4, random: 0, block: true, lookahead: true },
+  9: { lo: 5, hi: 15, rows: 10, cols: 6, need: 5, options: 4, random: 0, block: true, lookahead: true },
 };
 
 // ---------------------------------------------------------------------------
@@ -65,7 +70,7 @@ export function boardNumbers(lo, hi) {
 
 /** A fresh match for `level`. */
 export function newMatch(level, rng = Math.random) {
-  const rules = LEVEL_RULES[Math.max(0, Math.min(7, level))];
+  const rules = LEVEL_RULES[Math.max(0, Math.min(9, level))];
   const numbers = boardNumbers(rules.lo, rules.hi);
   const factors = [];
   for (let f = rules.lo; f <= rules.hi; f++) factors.push(f);

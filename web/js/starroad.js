@@ -16,9 +16,9 @@
  *     never through a manual pick, and never twice for the same level. There
  *     is no star counter to farm: replaying, sliding down and climbing back
  *     up all leave the count exactly where it was.
- *   - A game's top level (7) can never be "mastered" (there is nothing above
- *     it to level up into), so it gives no stars; reaching it is its own
- *     reward (the Legend badge, the legend rewards).
+ *   - A game's top level (9; 7 for the reading games) can never be "mastered"
+ *     (there is nothing above it to level up into), so it gives no stars;
+ *     reaching it is its own reward (the Genie badge, the capstone).
  *
  * Every tier along the road is claimed with a tap - bonus coins, or a reward
  * that is never for sale in the shop (rewards.js, `starRoad`).
@@ -36,7 +36,7 @@ import {
 } from "./state.js";
 import { REWARD_MAP } from "./rewards.js";
 
-/** Stars for mastering `level` for the first time: 1, 1, 2, 2, 3, 3, 4. */
+/** Stars for mastering `level` for the first time: 1, 1, 2, 2, 3, 3, 4, 4, 5. */
 export function starsForLevel(level) {
   return 1 + Math.floor(Math.max(0, level) / 2);
 }
@@ -65,6 +65,15 @@ export const STAR_TIERS = [
   { stars: 135, reward: "sticker_star_crown" },
   { stars: 165, reward: "avatar_star_dragon" },
   { stars: 200, reward: "avatar_star_unicorn" },
+  // Round 21: levels 8 and 9 added stars (a game's mastered levels now run to
+  // 8, worth 25 stars per game), and the road grew to match.
+  { stars: 240, reward: "sticker_star_lab" },
+  { stars: 290, coins: 300 },
+  { stars: 350, reward: "avatar_star_phoenix" },
+  { stars: 410, coins: 400 },
+  { stars: 470, reward: "theme_starlight" },
+  { stars: 540, reward: "avatar_star_robot" },
+  { stars: 600, reward: "sticker_star_galaxy" },
 ];
 
 /** Stars earned so far: one entry per mastered level, weighted by its height. */
@@ -102,7 +111,7 @@ export function nextStarSources(limit = 4) {
 }
 
 /** The most stars one game can give: every level below its top mastered. */
-export function maxStarsPerGame(maxLevel = 7) {
+export function maxStarsPerGame(maxLevel = 9) {
   let sum = 0;
   for (let level = 0; level < maxLevel; level++) sum += starsForLevel(level);
   return sum;

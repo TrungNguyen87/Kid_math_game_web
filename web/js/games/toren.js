@@ -49,7 +49,7 @@ const END_DELAY_S = 1.4;
 const BASE_Y = HEIGHT - 140;
 
 /** Seconds of reading per floor before the lava gains on the hero. */
-export const readingBudget = (level) => [16, 14, 12, 11, 10, 9, 8, 7][Math.max(0, Math.min(7, level))];
+export const readingBudget = (level) => [16, 14, 12, 11, 10, 9, 8, 7, 6.5, 6][Math.max(0, Math.min(9, level))];
 /** Lava speed in world pixels per second. */
 export const lavaSpeedFor = (level) => FLOOR_H / readingBudget(level);
 

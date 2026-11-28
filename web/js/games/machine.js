@@ -51,6 +51,10 @@ export const LEVEL_RULES = {
   5: { slots: [["add", 10, 50], ["sub", 5, 30], ["mul", 2, 6], ["div", 2, 5]], start: [3, 40], par: [4, 5], lo: 0, hi: 500 },
   6: { slots: [["add", 5, 40], ["sub", 10, 50], ["mul", 2, 6], ["div", 2, 5]], start: [-20, 40], par: [5, 5], lo: -100, hi: 500 },
   7: { slots: [["add", 10, 60], ["sub", 10, 60], ["mul", 2, 7], ["div", 2, 6], ["square", 0, 0]], start: [-30, 50], par: [5, 6], lo: -200, hi: 999 },
+  // Round 21: longer routes through bigger numbers (the display still can't
+  // leave lo..hi, so the search stays small and par stays exact).
+  8: { slots: [["add", 10, 80], ["sub", 10, 80], ["mul", 2, 9], ["div", 2, 8], ["square", 0, 0]], start: [-40, 60], par: [6, 6], lo: -300, hi: 2000 },
+  9: { slots: [["add", 15, 90], ["sub", 15, 90], ["mul", 3, 9], ["div", 3, 9], ["square", 0, 0]], start: [-50, 80], par: [6, 7], lo: -500, hi: 3000 },
 };
 
 // ---------------------------------------------------------------------------
@@ -153,7 +157,7 @@ function makeButton(slot) {
  * @returns {{level: number, rules: object, buttons: object[], start: number, target: number, par: number, route: number[]}}
  */
 export function generatePuzzle(level) {
-  const rules = LEVEL_RULES[Math.max(0, Math.min(7, level))];
+  const rules = LEVEL_RULES[Math.max(0, Math.min(9, level))];
   const [parLo, parHi] = rules.par;
   for (let attempt = 0; attempt < 400; attempt++) {
     const buttons = rules.slots.map(makeButton);

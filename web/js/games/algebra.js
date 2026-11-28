@@ -10,6 +10,7 @@ import { t } from "../i18n.js";
 import { choice, coinFlip, randInt, range } from "../rng.js";
 import { balanceScaleSvg } from "../visuals.js";
 import { numberAnswer, twoFieldAnswer, typedAnswerGame } from "./common.js";
+import { GRADE8_FIRST_LEVEL, algebraProblemGrade8 } from "./grade8.js";
 
 const GAME_KEY = "algebra";
 
@@ -17,6 +18,7 @@ const GAME_KEY = "algebra";
 const term = (k) => (k === 1 ? "x" : `${k}x`);
 
 export function generate(level) {
+  if (level >= GRADE8_FIRST_LEVEL) return algebraProblemGrade8(level);
   let twoVar = false;
   let text;
   let answer;
@@ -163,6 +165,7 @@ export const render = typedAnswerGame({
   okIcon: "🕵️",
   badIcon: "🧩",
   tipKey: "algebra.why_tip",
+  tipFor: (problem) => problem.tip ?? null,
   generate,
   visuals: (problem) => problem.visual.map(([left, right]) => balanceScaleSvg(left, right)),
   answer: (problem, api) => {

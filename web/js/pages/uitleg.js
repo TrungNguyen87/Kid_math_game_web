@@ -32,6 +32,8 @@ const TOPICS = [
   ["sterrenpad", "🌟"],
   // Round 20: the four thinking games.
   ["denk", "🧠"],
+  // Round 21: levels 8 and 9.
+  ["prof", "🔬"],
 ];
 
 export function render(container) {

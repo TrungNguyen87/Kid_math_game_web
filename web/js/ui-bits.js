@@ -17,7 +17,16 @@ export const DIFFICULTY_KEYS = [
   // called "Monster-level"; it is now simply every game's level 6.
   "common.difficulty_champion",
   "common.difficulty_legend",
+  // Round 21: secondary-school maths (US grade 8 / klas 2) for children who
+  // had finished everything else.
+  "common.difficulty_professor",
+  "common.difficulty_genius",
 ];
+
+/** The little emblem next to a level: a star, a mortarboard (groep 8), a microscope (secondary). */
+export function levelIcon(level) {
+  return level >= 8 ? "🔬" : level >= 6 ? "🎓" : "⭐";
+}
 
 export function levelLabel(level) {
   const idx = Math.max(0, Math.min(DIFFICULTY_KEYS.length - 1, level));

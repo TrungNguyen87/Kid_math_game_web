@@ -16,7 +16,6 @@ import { STAR_TIERS, starsForLevel, totalStars } from "./starroad.js";
 import { logAttempt } from "./log.js";
 import { t } from "./i18n.js";
 import {
-  GROEP8_LEVEL,
   MIN_LEVEL,
   READING_GAMES,
   addScore,
@@ -35,7 +34,7 @@ import {
 } from "./state.js";
 import * as sound from "./sound.js";
 import { bigCelebration, confetti, levelUpOverlay, toast } from "./fx.js";
-import { levelLabel } from "./ui-bits.js";
+import { levelIcon, levelLabel } from "./ui-bits.js";
 
 /**
  * Record and react to one answered question.
@@ -193,7 +192,7 @@ function celebrateLevelUp(gameKey, bonus) {
   const subtitle = bonus > 0
     ? `${levelLabel(newLevel)} · ${t("mastery.bonus_line", { coins: bonus })} · ${t("starroad.earned_line", { stars })}`
     : levelLabel(newLevel);
-  levelUpOverlay(t("common.level_up", { level: newLevel }), subtitle, newLevel >= GROEP8_LEVEL ? "🎓" : "⭐");
+  levelUpOverlay(t("common.level_up", { level: newLevel }), subtitle, levelIcon(newLevel));
   sound.playLevelUp();
   bigCelebration();
   if (bonus > 0) {

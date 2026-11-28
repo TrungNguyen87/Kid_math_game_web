@@ -59,6 +59,10 @@ export const LEVEL_RULES = {
   5: { kind: "race", ks: [11, 12, 14], range: [100, 150], slip: 0.04, choose: true },
   6: { kind: "misere", ks: [8, 9, 11], range: [80, 130], slip: 0, choose: true },
   7: { kind: "set", skips: [[12, 6], [12, 5], [11, 5], [10, 4]], range: [70, 110], slip: 0, choose: true },
+  // Round 21: the same two ideas, taller - a "whoever says it loses" race with
+  // steps up to 15, then a forbidden step on a bigger range.
+  8: { kind: "misere", ks: [12, 13, 15], range: [110, 170], slip: 0, choose: true },
+  9: { kind: "set", skips: [[14, 7], [15, 6], [13, 5], [16, 8], [14, 6]], range: [100, 160], slip: 0, choose: true },
 };
 
 /** How many allowed steps still fit on a row of buttons; more than this and the child types the number. */
@@ -68,7 +72,7 @@ export const BUTTON_STEPS = 5;
 // Rules (pure, tested in tests/web/test_brain.mjs)
 // ---------------------------------------------------------------------------
 
-const clampLevel = (level) => Math.max(0, Math.min(7, level));
+const clampLevel = (level) => Math.max(0, Math.min(9, level));
 
 /**
  * Solve a game completely. `lose[t]` is true when the player who has to move

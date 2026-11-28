@@ -32,7 +32,7 @@ import { BUDDY_STAGES, buddyInfo } from "../buddy.js";
 import { chestOpenedToday, chestReady, openChest, todaysQuests } from "../quests.js";
 import { REWARD_MAP, goalInfo } from "../rewards.js";
 import { announceNewBadges, questLabel } from "../gameflow.js";
-import { FEEDBACK_EMAIL, feedbackHref, levelLabel } from "../ui-bits.js";
+import { FEEDBACK_EMAIL, feedbackHref, levelIcon, levelLabel } from "../ui-bits.js";
 import { expander, pageHeader } from "../ui.js";
 import { getGameIllustration } from "../illustrations.js";
 import { bigCelebration, confetti, levelUpOverlay, toast } from "../fx.js";
@@ -337,7 +337,7 @@ export function render(container) {
     const entry = GAME_NAV.find((e) => e.game === challenge.game);
     if (!entry) return;
     const game = t(`game.${challenge.game}.name`);
-    const icons = { climb: "🧗", groep8: "🎓", new: "✨", lowest: "🚀" };
+    const icons = { climb: "🧗", groep8: "🎓", secondary: "🔬", new: "✨", lowest: "🚀" };
     // What mastering the suggested level is worth on the star road (round 19).
     const worth = challenge.level < getMaxLevel(challenge.game) ? starsForLevel(challenge.level) : 0;
     challengeHost.append(
@@ -400,7 +400,7 @@ export function render(container) {
     const table = el("table.kmg-passport");
     const head = el("tr", {}, [el("th", { text: "" })]);
     for (let level = 0; level <= getMaxLevel(); level++) {
-      head.append(el(`th${level >= GROEP8_LEVEL ? ".is-groep8" : ""}`, { text: level >= GROEP8_LEVEL ? `${level}🎓` : String(level) }));
+      head.append(el(`th${level >= GROEP8_LEVEL ? ".is-groep8" : ""}${level >= 8 ? ".is-prof" : ""}`, { text: level >= GROEP8_LEVEL ? `${level}${levelIcon(level)}` : String(level) }));
     }
     table.append(el("thead", {}, [head]));
     const tbody = el("tbody");
@@ -458,7 +458,7 @@ export function render(container) {
     const pips = el("span.kmg-tile-pips", { "aria-hidden": "true" });
     for (let l = 0; l <= max; l++) {
       const cls = isLevelCleared(entry.game, l) ? ".is-cleared" : l === level ? ".is-current" : "";
-      pips.append(el(`span.kmg-tile-pip${cls}${l >= GROEP8_LEVEL ? ".is-groep8" : ""}`));
+      pips.append(el(`span.kmg-tile-pip${cls}${l >= GROEP8_LEVEL ? ".is-groep8" : ""}${l >= 8 ? ".is-prof" : ""}`));
     }
     // append(), not node.append(): Node.append() prints a null child as the
     // literal word "null", which is exactly what every tile of an

@@ -8,13 +8,16 @@
  * added ten more for groep 8 (levels 6 and 7), mastering levels, reading,
  * the arcade games and the learning bites. Round 19 added eight: the star
  * road, and one feat in each of the five new games. Round 20 added four more,
- * one feat in each of the thinking games.
+ * one feat in each of the thinking games. Round 21 added four: mastering the
+ * old top level (Professor) and level 8 (Genius), and beating three / all of
+ * the Boss Arena's bosses.
  *
  * checkNewBadges() is called once per answered question, after that
  * question's score/level/streak updates have landed, and returns whatever
  * was newly earned so it can be celebrated.
  */
-import { GAME_KEYS, GROEP8_LEVEL, MASTER_LEVEL, MAX_LEVEL, getLevel, masteredLevelCount, state } from "./state.js";
+import { GAME_KEYS, GROEP8_LEVEL, LEGEND_LEVEL, MASTER_LEVEL, getLevel, masteredLevelCount, state } from "./state.js";
+import { BOSS_LEVELS } from "./bosses.js";
 import { buddyStageIndex } from "./buddy.js";
 import { BITES } from "./bites-data.js";
 import { totalStars } from "./starroad.js";
@@ -26,6 +29,11 @@ const anyLevelAtLeast = (level) => () => GAME_KEYS.some((k) => getLevel(k) >= le
 const allLevelsMaxed = () => GAME_KEYS.every((k) => getLevel(k) >= MASTER_LEVEL);
 const bitesCollected = () => Object.values(state.bites).filter((b) => b?.stars > 0).length;
 const allLevelsAtLeast = (level) => () => GAME_KEYS.every((k) => getLevel(k) >= level);
+// Round 21: earned by *mastering* a level (state.clearedLevels only ever gains
+// one through a streak-earned level-up), not by tapping it in the level picker -
+// so unlike the older level badges these cannot be collected by clicking.
+const masteredAnywhere = (level) => () => Object.values(state.clearedLevels).some((levels) => levels.has(level));
+const bossesBeaten = (count) => () => BOSS_LEVELS.filter((level) => state.feats.has(`boss_${level}`)).length >= count;
 // `best`, not the current count: a streak that was reached stays earned even
 // after a missed day breaks it.
 const playDaysInARow = (days) => () => state.playStreak.best >= days;
@@ -56,7 +64,7 @@ export const BADGE_DEFS = [
   ["all_level3", "🌟", allLevelsAtLeast(3)],
   // Round 18.
   ["groep8", "🎓", anyLevelAtLeast(GROEP8_LEVEL)],
-  ["legend", "🏆", anyLevelAtLeast(MAX_LEVEL)],
+  ["legend", "🏆", anyLevelAtLeast(LEGEND_LEVEL)],
   ["mastered10", "🏅", () => masteredLevelCount() >= 10],
   ["mastered40", "🎖️", () => masteredLevelCount() >= 40],
   ["reader25", "📚", () => state.readCorrect >= 25],
@@ -81,6 +89,11 @@ export const BADGE_DEFS = [
   ["weeg_four", "⚖️", () => state.feats.has("weeg_four")],
   ["machine_par", "🧮", () => state.feats.has("machine_par")],
   ["bouw_hard", "🧱", () => state.feats.has("bouw_hard")],
+  // Round 21: the secondary-school levels and the Boss Arena.
+  ["professor", "🔬", masteredAnywhere(LEGEND_LEVEL)],
+  ["genius", "🧠", masteredAnywhere(8)],
+  ["boss3", "🗡️", bossesBeaten(3)],
+  ["boss_all", "👑", bossesBeaten(BOSS_LEVELS.length)],
 ];
 
 export const BADGE_IDS = BADGE_DEFS.map((b) => b[0]);
