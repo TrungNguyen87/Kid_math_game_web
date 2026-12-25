@@ -958,3 +958,8 @@ export const STORY_PARTS = {
     },
   },
 };
+
+import { spellingVi, vocabVi, storyVi } from "./reading-vi.js";
+SPELLING.vi = spellingVi;
+VOCAB.vi = vocabVi;
+STORY_PARTS.vi = storyVi;

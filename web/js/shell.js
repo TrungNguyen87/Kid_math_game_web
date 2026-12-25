@@ -110,8 +110,22 @@ export function buildShell(root) {
   const parentLink = el("a.kmg-parentlink", { href: "#/dashboard" });
   const feedbackLink = el("a.kmg-parentlink.kmg-feedbacklink", { href: feedbackHref("menu") });
 
-  controls.append(langGroup, soundToggle, parentLink, feedbackLink);
-  drawer.append(brand, playerRow, scoreBox, progressBox, menu, controls);
+  controls.append(soundToggle, parentLink, feedbackLink);
+  const appearance = el("button.kmg-btn.kmg-btn-ghost.kmg-appearance", {
+    type: "button",
+    onClick: () => {
+      cartoon = !cartoon;
+      try { localStorage.setItem("kmg.appearance", cartoon ? "cartoon" : "classic"); } catch { /* session only */ }
+      paintAppearance();
+    },
+  });
+  let cartoon = true;
+  try { cartoon = localStorage.getItem("kmg.appearance") !== "classic"; } catch { /* use default */ }
+  function paintAppearance() {
+    document.documentElement.classList.toggle("cartoon", cartoon);
+    appearance.textContent = t(cartoon ? "app.classic" : "app.cartoon");
+  }
+  drawer.append(brand, langGroup, appearance, playerRow, scoreBox, progressBox, menu, controls);
 
   root.append(scrim, drawer, el("div.kmg-content", {}, [topbar, main]));
 
@@ -209,6 +223,7 @@ export function buildShell(root) {
   }
 
   function paintStatic() {
+    paintAppearance();
     $(".kmg-brand-title", drawer).textContent = t("app.title");
     $(".kmg-brand-sub", drawer).textContent = t("app.icon_caption");
     menuButton.setAttribute("aria-label", t("app.menu"));

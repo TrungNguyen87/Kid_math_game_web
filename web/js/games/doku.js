@@ -22,6 +22,7 @@
  * Levels grow the grid (3×3 to 6×6) and the operations (+ first, then −,
  * ×, and :). A clean solve - no cells shown - masters the level.
  */
+import { hintsLocked } from "../hints.js";
 import { getLanguage, t } from "../i18n.js";
 import { choice, shuffle } from "../rng.js";
 import { el, clear, append, raw } from "../dom.js";
@@ -446,7 +447,7 @@ export function render(container) {
   }
 
   function reveal() {
-    if (finished) return;
+    if (finished || revealed || hintsLocked()) return;
     // The selected cell if it is empty or wrong, otherwise the first one that is.
     let target = selected && !isGiven(...selected) && grid[selected[0]][selected[1]] !== puzzle.solution[selected[0]][selected[1]] ? selected : null;
     if (!target) {
@@ -645,9 +646,9 @@ export function render(container) {
           el("button.kmg-btn.kmg-btn-ghost.kmg-doku-tipbtn", {
             type: "button",
             text: t("doku.tip_button"),
-            disabled: !selected,
+            disabled: hintsLocked() || !selected,
             onClick: () => {
-              if (!selected) return;
+              if (hintsLocked() || !selected) return;
               tip = tipFor(...selected);
               sound.playTap();
               paint();
@@ -656,6 +657,7 @@ export function render(container) {
           el("button.kmg-btn.kmg-btn-ghost.kmg-doku-reveal", {
             type: "button",
             text: t("doku.reveal_button"),
+            disabled: hintsLocked() || revealed > 0,
             onClick: () => reveal(),
           }),
           el("button.kmg-btn.kmg-btn-ghost.kmg-doku-giveup", {

@@ -17,7 +17,7 @@ import { TRANSLATIONS } from "./i18n-data.js";
 import { markdown, escapeHtml } from "./markdown.js";
 
 export const DEFAULT_LANGUAGE = "nl";
-export const LANGUAGES = { nl: "🇳🇱 Nederlands", en: "🇬🇧 English" };
+export const LANGUAGES = { nl: "🇳🇱 Nederlands", en: "🇬🇧 English", vi: "🇻🇳 Tiếng Việt" };
 
 const STORAGE_KEY = "kmg.language";
 const listeners = new Set();

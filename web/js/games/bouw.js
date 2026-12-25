@@ -31,6 +31,7 @@
  * combining the cards (a few thousand, instantly) and levels 6-7 build the
  * target by combining the cards themselves at random.
  */
+import { hintsLocked } from "../hints.js";
 import { getLanguage, t } from "../i18n.js";
 import { choice, randInt, sample, shuffle } from "../rng.js";
 import { el, clear, append, raw } from "../dom.js";
@@ -471,7 +472,7 @@ export function render(container) {
   }
 
   function hint() {
-    if (finished) return;
+    if (finished || hinted || hintsLocked()) return;
     hinted += 1;
     sound.playTap();
     const values = cards.map((c) => c.value);
@@ -614,7 +615,7 @@ export function render(container) {
         el("div.kmg-bouw-actions", {}, [
           el("button.kmg-btn.kmg-btn-ghost.kmg-bouw-undo", { type: "button", text: t("bouw.undo_button"), disabled: !history.length, onClick: undo }),
           el("button.kmg-btn.kmg-btn-ghost.kmg-bouw-reset", { type: "button", text: t("bouw.reset_button"), disabled: !history.length, onClick: reset }),
-          el("button.kmg-btn.kmg-btn-ghost.kmg-bouw-hint", { type: "button", text: t("bouw.hint_button"), onClick: hint }),
+          el("button.kmg-btn.kmg-btn-ghost.kmg-bouw-hint", { type: "button", text: t("bouw.hint_button"), disabled: hintsLocked() || hinted > 0, onClick: hint }),
           el("button.kmg-btn.kmg-btn-ghost.kmg-bouw-giveup", { type: "button", text: t("bouw.give_up_button"), onClick: () => finish("gaveup") }),
         ]),
       );

@@ -30,6 +30,7 @@
  * (a win that needed the hint) stays, two losses in a row step down
  * (gameflow.js adaptAfterGame()).
  */
+import { hintsLocked } from "../hints.js";
 import { t } from "../i18n.js";
 import { el, clear, append, raw } from "../dom.js";
 import { markdown } from "../markdown.js";
@@ -481,7 +482,7 @@ export function render(container) {
   }
 
   function hintNode() {
-    if (match.winner || waitingForStart) return null;
+    if (hintsLocked() || match.winner || waitingForStart) return null;
     const all = safeTotals(rules);
     const lines = [];
     if (showSafe >= 1) {

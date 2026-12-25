@@ -7,6 +7,7 @@
  * and the matching long divisions - the "splits het getal" strategy groep 8
  * uses for everything it cannot know by heart.
  */
+import { hintsLocked } from "../hints.js";
 import { t } from "../i18n.js";
 import { choice, coinFlip, randInt } from "../rng.js";
 import { arrayGridSvg, skipCountSvg } from "../visuals.js";
@@ -177,5 +178,5 @@ export const render = typedAnswerGame({
   tipKey: "tafel.why_tip",
   tipFor: (problem) => problem.tip ?? null,
   generate,
-  answer: (problem, api) => numberAnswer(problem, api, { before: hintNode(problem) }),
+  answer: (problem, api) => numberAnswer(problem, api, { before: hintsLocked() ? null : hintNode(problem) }),
 });

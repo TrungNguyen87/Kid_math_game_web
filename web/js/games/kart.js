@@ -82,7 +82,7 @@ export function createWorld({ level = 0, nextQuestion, maxQuestions = QUESTIONS_
     nextQuestion,
     hero,
     readyText,
-    speedUnit: lang === "en" ? "km/h" : "km/u",
+    speedUnit: lang === "nl" ? "km/u" : "km/h",
     time: 0,
     finished: false,
     place: null,

@@ -19,6 +19,7 @@
 import { getLanguage, t } from "../i18n.js";
 import { choice, sample, shuffle } from "../rng.js";
 import { escapeHtml } from "../markdown.js";
+import { passagesVi } from "../reading-vi.js";
 import { PASSAGES, STORY_PARTS, wordCount } from "../reading-data.js";
 import { choiceAnswer, typedAnswerGame } from "./common.js";
 
@@ -71,7 +72,7 @@ function templateText(level, lang) {
 
 /** Levels 2-7: one of the hand-written texts, not one of the last few shown. */
 function writtenText(level, lang) {
-  const pool = PASSAGES.filter((p) => p.level === level);
+  const pool = (lang === "vi" ? passagesVi : PASSAGES).filter((p) => p.level === level);
   const fresh = pool.filter((p) => !recentTexts.includes(p));
   const passage = choice(fresh.length ? fresh : pool);
   recentTexts.push(passage);

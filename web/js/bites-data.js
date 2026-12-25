@@ -650,3 +650,6 @@ export const BITES = [
 ];
 
 export const BITE_MAP = Object.fromEntries(BITES.map((bite) => [bite.id, bite]));
+
+import { lessonsVi } from "./bites-vi.js";
+for (const bite of BITES) bite.vi = lessonsVi[bite.id];

@@ -135,6 +135,7 @@ class RaceClient {
   }
 
   send(msg) {
+    msg = { ...msg, playerToken: this.playerToken };
     if (this.ws && this.ws.readyState === WebSocket.OPEN) {
       this.ws.send(JSON.stringify(msg));
       return;
@@ -261,6 +262,12 @@ export function render(container) {
   let localAnsweredThisRound = new Set();
   let localRoundStartTime = 0;
   let localRoundEnded = false;
+  // Do not leak the solution through colours, sound or a score change while
+  // another player on the same screen can still answer.
+  const localFeedback = [];
+  function revealLocalAnswers() {
+    for (const reveal of localFeedback.splice(0)) reveal();
+  }
   let localTimerInterval = null;
   let localAdvanceTimeout = null;
   let localCountdownInterval = null;
@@ -518,11 +525,12 @@ export function render(container) {
     viewSetup.append(card);
   }
 
-  function setupClient() {
+  function setupClient(playerToken) {
     if (client) client.stop();
     client = new RaceClient((event) => handleOnlineEvent(event));
     client.roomCode = roomCode;
     client.playerId = myPlayerId;
+    client.playerToken = playerToken;
     client.connect(() => client.send({ type: "attach", roomCode, playerId: myPlayerId }));
   }
 
@@ -532,7 +540,7 @@ export function render(container) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          playerName: hostName || state.playerName,
+          playerName: hostName || state.playerName || t("compete.player_name_placeholder", { n: 1 }),
           settings: { category: selectedCategory, rounds: selectedRounds, level: selectedLevel },
         }),
       });
@@ -542,7 +550,7 @@ export function render(container) {
       roomCode = data.roomCode;
       isHost = true;
       players = data.players || [];
-      setupClient();
+      setupClient(data.playerToken);
       onlineScreen = "lobby";
       sound.playTap();
       renderSetup();
@@ -556,11 +564,11 @@ export function render(container) {
       const res = await fetch("/api/rooms/join", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ roomCode: code, playerName: guestName || state.playerName }),
+        body: JSON.stringify({ roomCode: code, playerName: guestName || state.playerName || t("compete.player_name_placeholder", { n: 2 }) }),
       });
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
-        onError(errData.error || t("compete.invalid_code"));
+        onError(t(errData.reason === "started" ? "compete.started" : errData.reason === "full" ? "compete.full" : "compete.invalid_code"));
         return;
       }
       const data = await res.json();
@@ -568,7 +576,7 @@ export function render(container) {
       roomCode = data.roomCode;
       isHost = false;
       players = data.players || [];
-      setupClient();
+      setupClient(data.playerToken);
       onlineScreen = "lobby";
       sound.playTap();
       renderSetup();
@@ -607,7 +615,7 @@ export function render(container) {
 
     const actionArea = el("div.kmg-race-action-area");
     if (isHost) {
-      const ready = players.length >= MIN_PLAYERS_ONLINE;
+      const ready = players.filter(p => p.connected).length >= MIN_PLAYERS_ONLINE;
       actionArea.append(
         el("button.kmg-btn.kmg-btn-primary.kmg-btn-big", {
           type: "button",
@@ -754,7 +762,7 @@ export function render(container) {
           btn.classList.add("is-selected");
           answeredIds.add(myPlayerId);
           refreshScoreStrip();
-          client.send({ type: "submit_answer", roomCode, playerId: myPlayerId, answer: opt });
+          client.send({ type: "submit_answer", roomCode, playerId: myPlayerId, roundIndex: msg.roundIndex, answer: opt });
           feedbackNode.textContent = t("compete.you_answered_badge");
           sound.playTap();
         },
@@ -910,7 +918,7 @@ export function render(container) {
 
   function startLocalRace() {
     stopLocalTimers();
-    localNames = localNames.map((n, i) => cleanPlayerName(n, i === 0 ? state.playerName || t("compete.you_label") : `Speler ${i + 1}`));
+    localNames = localNames.map((n, i) => cleanPlayerName(n, i === 0 ? state.playerName || t("compete.you_label") : t("compete.player_name_placeholder", { n: i + 1 })));
     localQuestions = generateRaceQuestions(selectedCategory, selectedLevel, selectedRounds);
     localResults = localNames.map(() => []);
     localQIndex = 0;
@@ -951,6 +959,7 @@ export function render(container) {
 
     const problem = localQuestions[localQIndex];
     localAnsweredThisRound = new Set();
+    localFeedback.length = 0;
     localRoundEnded = false;
     localRoundStartTime = performance.now();
     // Last round's buttons are about to be thrown away; drop their handlers
@@ -1037,32 +1046,37 @@ export function render(container) {
 
     myButtons.forEach((b) => (b.disabled = true));
     clear(feedbackNode);
-    if (isCorrect) {
-      sound.playCorrect(0);
-      buttonEl.classList.add("is-right");
-      feedbackNode.append(el("span.kmg-msg-ok", { text: t("compete.correct_feedback", { points }) }));
-    } else {
-      sound.playIncorrect();
-      buttonEl.classList.add("is-wrong");
-      feedbackNode.append(el("span.kmg-msg-bad", { text: t("compete.wrong_feedback", { answer: problem.answerDisplay }) }));
-    }
+    feedbackNode.textContent = t("compete.you_answered_badge");
+    localFeedback.push(() => {
+      clear(feedbackNode);
+      if (isCorrect) {
+        sound.playCorrect(0);
+        buttonEl.classList.add("is-right");
+        feedbackNode.append(el("span.kmg-msg-ok", { text: t("compete.correct_feedback", { points }) }));
+      } else {
+        sound.playIncorrect();
+        buttonEl.classList.add("is-wrong");
+        feedbackNode.append(el("span.kmg-msg-bad", { text: t("compete.wrong_feedback", { answer: problem.answerDisplay }) }));
+      }
 
-    if (playerIndex === 0) {
-      settleAnswer({
-        gameKey: GAME_KEY,
-        level: selectedLevel,
-        questionText: questionDisplayText(problem),
-        studentAnswer: chosen,
-        correctAnswer: problem.answerDisplay,
-        isCorrect,
-        points,
-        adaptLevel: false,
-        score: true,
-      });
-    }
+      if (playerIndex === 0) {
+        settleAnswer({
+          gameKey: GAME_KEY,
+          level: selectedLevel,
+          questionText: questionDisplayText(problem),
+          studentAnswer: chosen,
+          correctAnswer: problem.answerDisplay,
+          isCorrect,
+          points,
+          adaptLevel: false,
+          score: true,
+        });
+      }
+    });
 
     if (localAnsweredThisRound.size >= localNames.length) {
       localRoundEnded = true;
+      revealLocalAnswers();
       if (localTimerInterval) clearInterval(localTimerInterval);
       localAdvanceTimeout = setTimeout(() => {
         localQIndex++;
@@ -1074,6 +1088,7 @@ export function render(container) {
   function handleLocalTimeout(problem) {
     if (localRoundEnded) return;
     localRoundEnded = true;
+    revealLocalAnswers();
     sound.playTimeUp();
 
     localNames.forEach((_, pi) => {

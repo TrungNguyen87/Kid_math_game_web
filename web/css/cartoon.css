@@ -1,0 +1,72 @@
+/* Everything except the switch lives under one reversible root class. */
+.kmg-appearance.kmg-btn { font-size:.8rem; min-height:2rem; padding:.3rem .8rem; align-self:center; }
+:root.cartoon {
+  --bg:#f1f5ff; --text:#213059; --text-soft:#47597b; --border:#d6dff6;
+  --surface:#fff; --surface-2:#eef2ff; --radius:22px; --radius-sm:14px;
+  --shadow:0 4px 0 #ced9ef,0 8px 18px #364d9410;
+  --shadow-lg:0 6px 0 #becceb,0 12px 25px #364d941f;
+}
+:root.cartoon:not([data-theme]), :root.cartoon[data-theme="default"] {
+  --orange:#7051e9; --orange-dark:#492bae; --amber:#ffbf26;
+}
+.cartoon body {
+  font-family:ui-rounded,"Nunito","Trebuchet MS",system-ui,sans-serif;
+  background:radial-gradient(#91a7ed33 1.4px,transparent 1.5px) 0 0/24px 24px,var(--bg);
+}
+.cartoon .kmg-drawer { border-color:#cdd8f5; box-shadow:6px 0 25px #28367409; }
+.cartoon .kmg-brand { background:#eeeaff; border-radius:20px; padding:.75rem; }
+.cartoon .kmg-brand-logo { background:url(../icons/scout.svg) center/cover; flex:none; width:48px; height:48px; border-radius:50%; color:transparent; overflow:hidden; }
+.cartoon .kmg-brand-title { color:#473394; line-height:1.2; }
+.cartoon .kmg-menu-link { border-radius:16px; font-weight:700; }
+.cartoon .kmg-menu-link.is-active { color:white; background:var(--orange-dark); box-shadow:0 3px 0 #202048; }
+.cartoon .kmg-menu-icon { display:grid; place-items:center; background:#edf5ff; border-radius:10px; width:2rem; height:2rem; }
+.cartoon .kmg-page-title,.cartoon h2 { font-weight:900; letter-spacing:-.03em; }
+.cartoon .kmg-page-sub { font-style:normal; }
+.cartoon .kmg-home > .kmg-page-head {
+  position:relative; isolation:isolate; overflow:hidden; min-height:clamp(235px,24vw,300px);
+  background:#a8f3ff url(../icons/archipelago.webp) center right/cover no-repeat;
+  border:3px solid white; box-shadow:0 5px 0 #9bb9e6; border-radius:32px;
+  padding:1.6rem 44% 4rem 1.8rem;
+}
+.cartoon .kmg-home .kmg-page-hero {
+  position:absolute; inset:auto 25% 0 auto; width:22%; height:60%; display:block;
+  background:url(../icons/scout.svg) bottom center/contain no-repeat; box-shadow:none; border:none; border-radius:0;
+}
+.cartoon .kmg-home .kmg-page-hero svg,.cartoon .kmg-home .kmg-page-emoji { display:none; }
+.cartoon .kmg-home .kmg-page-title { font-size:clamp(1.7rem,3vw,2.7rem); line-height:1.07; color:#192e67; text-shadow:0 3px white; }
+.cartoon .kmg-home .kmg-page-sub { margin-top:.7rem; font-weight:650; color:#213c6e; }
+.cartoon .kmg-island { justify-content:flex-start; margin:0; }
+.cartoon .kmg-island > button { border:2px solid #382877; border-radius:50px; background:#ffdf65; color:#312253; box-shadow:0 4px #382877; font-weight:850; }
+.cartoon .kmg-card,.cartoon .kmg-tile { box-shadow:var(--shadow); border:2px solid var(--border); }
+.cartoon .kmg-tile-icon { padding:.3rem; background:#e2f5ff; border-radius:18px; transform:rotate(-5deg); }
+.cartoon .kmg-tile:nth-child(3n+2) .kmg-tile-icon { background:#ffedc5; transform:rotate(5deg); }
+.cartoon .kmg-tile:nth-child(3n) .kmg-tile-icon { background:#f6ddff; }
+.cartoon .kmg-progress-fill,.cartoon .kmg-tile-fill { background:linear-gradient(#64e7c4,#149a8f); }
+.cartoon .kmg-btn-primary { background:var(--orange-dark); color:white; box-shadow:0 4px #292251; border-radius:18px; }
+.cartoon .kmg-btn:active { transform:translateY(2px); box-shadow:none; }
+@media(max-width:600px) {
+  .cartoon .kmg-home > .kmg-page-head { padding:1rem 1rem 7rem; min-height:0; background-size:100% auto; background-position:bottom; background-color:#98edff; }
+  .cartoon .kmg-home .kmg-page-hero { height:95px; width:40%; right:50%; }
+  .cartoon .kmg-home .kmg-page-title { font-size:1.45rem; }
+  .cartoon .kmg-island > button { flex:1; font-size:.88rem; padding:.55rem .25rem; }
+}
+.cartoon .kmg-challenge-mode {
+  border:2px solid var(--border); background:white; padding:.55rem .85rem; margin:0;
+  font-weight:700; color:var(--text); border-radius:1rem;
+}
+.cartoon .kmg-challenge-mode:has(input:checked) { background:#e2fff4; border-color:#36ac82; }
+.cartoon .kmg-voyage {
+  border:4px solid white; box-shadow:0 6px #42598e,0 30px 60px #10204155;
+  background:linear-gradient(#e7fbff 70%,#e7fbff00) top/100% 100%,
+    #e7fbff url(../icons/archipelago.webp) bottom right/100% auto no-repeat;
+  padding-bottom:5rem;
+}
+.cartoon .kmg-voyage h3 { font-size:1.15rem; line-height:1.5; }
+.cartoon .kmg-voyage .kmg-btn { border-radius:1rem; box-shadow:0 3px #18766a; }
+.cartoon .kmg-voyage .kmg-btn:disabled { opacity:.55; box-shadow:none; }
+.cartoon .kmg-voyage .kmg-island-options button:nth-child(2n) { background:#fff1b7; }
+.cartoon .kmg-voyage .kmg-island-options button:hover { background:#b9ffdf; }
+@media(prefers-reduced-motion:no-preference) {
+  .cartoon .kmg-tile:hover .kmg-tile-icon { transform:translateY(-3px) rotate(9deg); }
+  .cartoon .kmg-tile-icon { transition:transform .18s ease-out; }
+}

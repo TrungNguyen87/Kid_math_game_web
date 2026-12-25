@@ -8,6 +8,11 @@
 // guarantee.
 export const TRANSLATIONS = {
   "nl": {
+    "compete.started": "Deze race is al begonnen!",
+    "compete.full": "Deze race zit vol.",
+    "app.classic": "↩ Klassieke stijl",
+    "app.cartoon": "🦊 Tekenfilmstijl",
+    "home.no_hints": "🛡️ Zelf proberen · zonder hints",
     "app.title": "Reken- & Leesspellen voor Groep 6, 7 & 8",
     "app.icon_caption": "Kies een spel uit het menu hierboven!",
     "app.menu": "Menu",
@@ -1437,7 +1442,7 @@ export const TRANSLATIONS = {
     "machine.cant_below": "Die knop kan nu niet: het scherm kan niet lager dan {lo}.",
     "machine.cant_above": "Die knop kan nu niet: het scherm kan niet hoger dan {hi}.",
     "machine.dead_end": "Vanaf hier kom je niet meer bij {target}. Tik op ↩️ om een stap terug te gaan.",
-    "machine.hint_button": "💡 Hint",
+    "machine.hint_button": "💡 1 hint",
     "machine.hint_next": "Probeer {label}. Vanaf hier kan het in {left} drukken.",
     "machine.undo_button": "↩️ Terug",
     "machine.reset_button": "🔄 Opnieuw",
@@ -1478,7 +1483,7 @@ export const TRANSLATIONS = {
     "bouw.cant_negative": "{a} − {b} geeft geen getal boven nul. Probeer de kaarten andersom.",
     "bouw.cant_fraction": "{a} {op} {b} komt niet precies uit. Kies een andere som.",
     "bouw.last_card": "Nog maar één kaart: {value}. Het doel is {target}. Tik op ↩️ en probeer iets anders.",
-    "bouw.hint_button": "💡 Hint",
+    "bouw.hint_button": "💡 1 hint",
     "bouw.hint_next": "Probeer {a} {op} {b}.",
     "bouw.hint_none": "Hier kom ik niet meer uit. Tik op ↩️ om een stap terug te gaan.",
     "bouw.undo_button": "↩️ Terug",
@@ -1498,6 +1503,11 @@ export const TRANSLATIONS = {
     "uitleg.body_denk": "**Telduel** — wie het doelgetal zegt, wint.\n* **Denk terug vanaf het einde:** welk getal moet je zeggen zodat de ander niet meer kan winnen?\n* **De veilige getallen liggen steeds even ver uit elkaar:** grootste stap + 1. Mag je er 1 t/m 10 bij tellen? Dan liggen ze 11 uit elkaar.\n* **Deel het doelgetal door (grootste stap + 1):** de rest is je eerste getal. Rest 0? Laat de computer beginnen.\n\n**Weegpuzzel** — elke weegschaal is in evenwicht.\n* **Zoek eerst een weegschaal met één soort fruit** en reken het gewicht uit.\n* **Vervang** wat je weet door gewicht en ga naar de volgende weegschaal.\n* Staat er '🍎 = 🍌🍌'? Dan mag je in een andere weegschaal elke 🍎 **vervangen** door 🍌🍌.\n\n**Kapotte Rekenmachine** — kom met zo weinig mogelijk drukken bij het doel.\n* **Werk terug:** welke knop bracht je op het doel?\n* **Omgekeerd:** +9 maak je ongedaan met −9, en ×2 met ÷2.\n\n**Getallenbouwer** — bouw het doel van je kaarten.\n* Zoek **handige getallen**: 24 = 3 × 8 = 4 × 6 = 30 − 6.\n* **Haakjes bepalen wat eerst gaat:** (6 − 3) × 8 = 24, maar 6 − 3 × 8 is iets heel anders."
   },
   "en": {
+    "compete.started": "This race has already started.",
+    "compete.full": "This race is full.",
+    "app.classic": "↩ Classic style",
+    "app.cartoon": "🦊 Cartoon style",
+    "home.no_hints": "🛡️ Challenge mode · no hints",
     "app.title": "Maths & Reading Games for Groep 6, 7 & 8",
     "app.icon_caption": "Choose a game from the menu above!",
     "app.menu": "Menu",
@@ -2927,7 +2937,7 @@ export const TRANSLATIONS = {
     "machine.cant_below": "That button can't work now: the screen can't go lower than {lo}.",
     "machine.cant_above": "That button can't work now: the screen can't go higher than {hi}.",
     "machine.dead_end": "From here you can't reach {target} any more. Tap ↩️ to go back a step.",
-    "machine.hint_button": "💡 Hint",
+    "machine.hint_button": "💡 1 hint",
     "machine.hint_next": "Try {label}. From here it can be done in {left} presses.",
     "machine.undo_button": "↩️ Undo",
     "machine.reset_button": "🔄 Restart",
@@ -2968,7 +2978,7 @@ export const TRANSLATIONS = {
     "bouw.cant_negative": "{a} − {b} is not a number above zero. Try the cards the other way round.",
     "bouw.cant_fraction": "{a} {op} {b} doesn't come out exactly. Pick a different sum.",
     "bouw.last_card": "Only one card left: {value}. The target is {target}. Tap ↩️ and try something else.",
-    "bouw.hint_button": "💡 Hint",
+    "bouw.hint_button": "💡 1 hint",
     "bouw.hint_next": "Try {a} {op} {b}.",
     "bouw.hint_none": "I can't find a way from here. Tap ↩️ to go back a step.",
     "bouw.undo_button": "↩️ Undo",
@@ -2995,3 +3005,6 @@ export const TRANSLATIONS = {
 import { ROUND21 } from "./i18n-round21.js";
 Object.assign(TRANSLATIONS.nl, ROUND21.nl);
 Object.assign(TRANSLATIONS.en, ROUND21.en);
+
+import { VI } from "./i18n-vi.js";
+TRANSLATIONS.vi = VI;

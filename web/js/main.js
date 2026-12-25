@@ -89,5 +89,3 @@ window.addEventListener("beforeinstallprompt", (event) => {
   // It is an offer, not a nag: it goes away on its own.
   setTimeout(() => button.remove(), 15000);
 });
-
-document.title = t("app.title");

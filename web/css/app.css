@@ -397,10 +397,13 @@ code {
 }
 
 .kmg-langswitch {
+  justify-content: center;
+  flex-wrap: wrap;
   display: flex;
   gap: 0.3rem;
 }
 .kmg-langbtn {
+  white-space: nowrap;
   flex: 1;
   padding: 0.4rem 0.3rem;
   border: 2px solid var(--border);
@@ -5272,3 +5275,17 @@ button.kmg-chip:hover {
   border-color: var(--orange);
   color: var(--orange-dark);
 }
+
+.kmg-island, .kmg-island-options { display:flex; flex-wrap:wrap; gap:.6rem; justify-content:center; margin:1rem auto; }
+.kmg-voyage { width:min(92vw,29rem); text-align:center; border:0; border-radius:1.5rem; padding:1.5rem; color:#113653; background:linear-gradient(#cef6ff,#fff9df); font-size:1.1rem; line-height:1.5; }
+.kmg-voyage::backdrop { background:#062442aa; }
+.kmg-voyage .kmg-btn { background:white; color:#113653; border:2px solid #228478; min-width:44px; min-height:44px; }
+.kmg-voyage > button:first-child { float:right; }
+.kmg-voyage h2 { margin-top:0; }
+.kmg-island-options .kmg-btn { font-size:1.45rem; flex:1 0 38%; }
+.kmg-challenge-mode { width:fit-content; margin:0 0 1rem; }
+.kmg-quickplay { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin:1.35rem 0; }
+.kmg-quickplay .kmg-island,.kmg-quickplay .kmg-challenge-mode { margin:0; }
+.kmg-rescue { display:flex; gap:.3rem; justify-content:center; clear:both; }
+.kmg-rescue span { background:white; border-radius:50%; font-size:1.3rem; line-height:1.7; width:1.7em; color:#4e5484; }
+.kmg-rescue .rescued { background:#ffe593; box-shadow:0 2px #c38d11; }

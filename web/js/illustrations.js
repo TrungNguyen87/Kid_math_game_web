@@ -461,7 +461,7 @@ export function verhoudingenIllustration() {
     <!-- Speed / km/h badge -->
     <g class="anim-float" style="transform-origin:30px 42px;">
       <rect x="14" y="30" width="46" height="22" rx="6" fill="#2e7d32" stroke="#fff" stroke-width="1.5"/>
-      <text x="37" y="45" font-size="10" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">km/u ⚡</text>
+      <text x="37" y="45" font-size="10" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">km/h ⚡</text>
     </g>
     <!-- Sleek Red Race Car -->
     <g class="anim-bob" style="transform-origin:75px 105px;">

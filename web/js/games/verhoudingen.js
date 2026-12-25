@@ -97,7 +97,7 @@ export function generate(level) {
       const scale = choice([25000, 50000, 100000, 200000]);
       const step = 100000 / gcd(scale, 100000);
       const mapCm = step * randInt(1, Math.max(2, Math.floor(20 / step)));
-      text = t("verhoudingen.q_scale_km", { scale: scale.toLocaleString(lang === "nl" ? "nl-NL" : "en-GB"), map_cm: mapCm });
+      text = t("verhoudingen.q_scale_km", { scale: scale.toLocaleString(lang === "vi" ? "vi-VN" : lang === "nl" ? "nl-NL" : "en-GB"), map_cm: mapCm });
       answer = (mapCm * scale) / 100000;
       answerLabel = t("verhoudingen.answer_label_km");
     }

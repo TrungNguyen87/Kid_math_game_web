@@ -2,11 +2,28 @@
 
 Twenty-six maths, reading, arcade, puzzle and strategy games for Dutch
 children aged roughly 9–13 (groep 6, 7 and 8, and on into secondary school),
-in Dutch and English, with ten difficulty levels (0–9) in the maths, thinking,
+in Dutch, English and Vietnamese, with ten difficulty levels (0–9) in the maths, thinking,
 puzzle and arcade games — levels 6–7 at groep 8, levels 8–9 at secondary-school
 (US grade 8) — plus a Boss Arena, one-minute learning bites, a star road of
 rewards for climbing, and a dashboard for parents. A page inside the app,
 **📘 Zo werkt het spel / How the game works**, explains all of it to the child.
+
+## Choosing how to play
+
+Open the menu to switch languages or choose **Classic style**. The illustrated
+cartoon theme is the default. These settings are saved in this browser.
+
+On Home, **Treasure Island** is a six-question rescue mission for practising
+arithmetic, patterns, spatial rotation, ordering, visual memory and inverse
+operations. A hint makes that question practice. Solve a different question
+independently to rescue the next animal. The six stars stay within this mission.
+
+Turn on **Challenge mode · no hints** on Home to disable direct hints in the
+island, multiplication, Mathdoku, Count Duel, Broken Calculator and Number
+Builder. Return home to change this device preference. It is a learning aid,
+not a parental lock. Shared-screen races wait for everyone or the timer
+before revealing answers. Online rooms validate private player tokens on the
+server and post scores at the end of each round.
 
 **Play:** https://trungnguyen87.github.io/Kid_math_game_web/
 *(after the one-time setup in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) §4)*
@@ -154,8 +171,9 @@ framework) deployed to GitHub Pages by `.github/workflows/deploy-pages.yml`.
 It was ported from an earlier Streamlit version, which has since been removed
 from this repository.
 
-`web/js/i18n-data.js` holds every string in Dutch and English and is edited by
-hand; a test keeps the two languages in step key for key.
+`web/js/i18n-data.js` assembles the three language tables. The Vietnamese
+interface, reading exercises and short lessons live in `i18n-vi.js`,
+`reading-vi.js` and `bites-vi.js`. Tests check key and placeholder parity.
 
 Race Mode's *online* play needs `race-server.js` and so only works
 self-hosted (`npm start`); playing together on one device always works.
@@ -186,6 +204,8 @@ npm run lint             # syntax check of the entry points
 npm run check:precache   # every shipped file is in the service worker's cache list
 npm start &              # then:
 npm run test:smoke       # real Chromium: every route, gameplay, rewards, both race modes, phone, offline
+node tests/web/island-smoke.mjs  # rescue mission and challenge mode
+node tests/web/vi-smoke.mjs      # Vietnamese navigation, style switch and phone layout
 npm run test:pages       # the deploy-stamped site served like GitHub Pages: sub-path, real 404s, offline
 ```
 

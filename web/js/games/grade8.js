@@ -330,7 +330,7 @@ export function metenProblemGrade8(level) {
           answer: exp,
           decimal: false,
           negative: true,
-          tip: `${mantissa.replace(",", lang === "nl" ? "," : ".")} × ${pow(10, exp)}`,
+          tip: `${mantissa.replace(",", lang === "en" ? "." : ",")} × ${pow(10, exp)}`,
         });
       },
       // Mass = density x volume.
@@ -948,7 +948,7 @@ export function verhoudingenProblem(level) {
       const per = scale / 100; // metres per cm
       const answer = l * w * per * per;
       return ratioProblem({
-        text: t("g8.q_map_area", { scale: scale.toLocaleString(lang === "nl" ? "nl-NL" : "en-GB"), l, w }),
+        text: t("g8.q_map_area", { scale: scale.toLocaleString(lang === "vi" ? "vi-VN" : lang === "nl" ? "nl-NL" : "en-GB"), l, w }),
         answer,
         answerLabel: t("g8.answer_label_m2"),
         tip: `1 cm = ${per} m → ${l * per} m × ${w * per} m = ${answer}`,

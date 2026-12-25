@@ -25,6 +25,7 @@
  * a slower solve or a hint keeps the level; giving up counts as a loss
  * (gameflow.js adaptAfterGame()).
  */
+import { hintsLocked } from "../hints.js";
 import { t } from "../i18n.js";
 import { choice, randInt } from "../rng.js";
 import { el, clear, append, raw } from "../dom.js";
@@ -296,7 +297,7 @@ export function render(container) {
   }
 
   function hint() {
-    if (finished) return;
+    if (finished || hinted || hintsLocked()) return;
     const next = shortestRoute(puzzle.buttons, puzzle.rules, display(), puzzle.target);
     hinted += 1;
     sound.playTap();
@@ -417,7 +418,7 @@ export function render(container) {
         el("div.kmg-machine-actions", {}, [
           el("button.kmg-btn.kmg-btn-ghost.kmg-machine-undo", { type: "button", text: t("machine.undo_button"), disabled: !route.length, onClick: undo }),
           el("button.kmg-btn.kmg-btn-ghost.kmg-machine-reset", { type: "button", text: t("machine.reset_button"), disabled: !route.length, onClick: reset }),
-          el("button.kmg-btn.kmg-btn-ghost.kmg-machine-hint", { type: "button", text: t("machine.hint_button"), onClick: hint }),
+          el("button.kmg-btn.kmg-btn-ghost.kmg-machine-hint", { type: "button", text: t("machine.hint_button"), disabled: hintsLocked() || hinted > 0, onClick: hint }),
           el("button.kmg-btn.kmg-btn-ghost.kmg-machine-giveup", { type: "button", text: t("machine.give_up_button"), onClick: () => finish("gaveup") }),
         ]),
       );
@@ -432,7 +433,7 @@ export function render(container) {
           el("span.kmg-banner-icon", { text: "🧮" }),
           el("span.kmg-banner-body", { text: `${t(verdictKey, { presses: route.length, par: puzzle.par })} ${t("machine.points", { points: earned })}` }),
         ]),
-        el("p.kmg-machine-stars", { "aria-label": t("machine.stars_label", { stars }), text: "⭐".repeat(stars) + "☆".repeat(3 - stars) }),
+        !hinted && el("p.kmg-machine-stars", { "aria-label": t("machine.stars_label", { stars }), text: "⭐".repeat(stars) + "☆".repeat(3 - stars) }),
         statRow([
           { label: t("machine.stat_presses"), value: route.length },
           { label: t("machine.stat_par"), value: puzzle.par },

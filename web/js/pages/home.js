@@ -7,6 +7,8 @@
  * page from a table of contents into the thing a child actually navigates
  * with - and makes "which ones have I not tried yet" answerable at a glance.
  */
+import { hintsLocked, lockHints } from "../hints.js";
+import { island } from "./island.js";
 import { getLanguage, t, tMd } from "../i18n.js";
 import { el, raw, clear, append } from "../dom.js";
 import { GAME_NAV, NAV_GROUPS } from "../nav.js";
@@ -543,6 +545,14 @@ export function render(container) {
       illustration: getGameIllustration("home"),
     }),
 
+    el("div.kmg-quickplay", {}, [
+      island(getLanguage()),
+      el("label.kmg-switch.kmg-challenge-mode", {}, [
+        el("input", { type: "checkbox", checked: hintsLocked(), onChange: e => lockHints(e.target.checked) }),
+        el("span.kmg-switch-track", {}, [el("span.kmg-switch-thumb")]),
+        el("span.kmg-switch-label", { text: t("home.no_hints") }),
+      ]),
+    ]),
     el("div.kmg-card.kmg-namecard", {}, [
       el("label.kmg-answer-label", { for: "kmg-player-name", text: t("dash.player_name_label") }),
       input,

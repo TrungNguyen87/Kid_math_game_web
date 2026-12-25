@@ -45,6 +45,7 @@ app.post('/api/rooms/create', (req, res) => {
   res.json({
     roomCode: room.code,
     playerId: room.players[0].id,
+    playerToken: room.players[0].token,
     settings: room.settings,
     players: raceRooms.sanitizePlayers(room),
   });
@@ -54,7 +55,7 @@ app.post('/api/rooms/join', (req, res) => {
   const { roomCode, playerName } = req.body || {};
   const result = raceRooms.joinRoom(roomCode, playerName);
   if (result.error) {
-    return res.status(400).json({ error: result.error });
+    return res.status(400).json({ error: result.error, reason: result.reason });
   }
   const { room, player } = result;
   raceRooms.broadcast(room, {
@@ -65,6 +66,7 @@ app.post('/api/rooms/join', (req, res) => {
   res.json({
     roomCode: room.code,
     playerId: player.id,
+    playerToken: player.token,
     settings: room.settings,
     status: room.status,
     players: raceRooms.sanitizePlayers(room),
@@ -94,6 +96,9 @@ app.post('/api/rooms/:code/action', (req, res) => {
   const room = raceRooms.rooms.get(code);
   if (!room) {
     return res.status(404).json({ error: 'Race niet gevonden' });
+  }
+  if (!['start_game', 'submit_answer', 'rematch'].includes(req.body?.type)) {
+    return res.sendStatus(400);
   }
   raceRooms.handleMessage(null, { ...req.body, roomCode: code });
   res.json({ ok: true });

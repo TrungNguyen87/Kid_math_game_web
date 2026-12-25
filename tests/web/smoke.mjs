@@ -499,7 +499,11 @@ for (let i = 0; i < 6; i++) {
     break;
   }
   const a1 = await answerPlayerCard(page, 0);
+  if (await page.locator(".kmg-race-player-card :is(.is-right,.is-wrong,.kmg-msg-ok,.kmg-msg-bad)").count())
+    note("compete:local", "First answer leaked before both players were ready");
   const a2 = await answerPlayerCard(page, 1);
+  if (await page.locator(".kmg-race-player-card .is-right").count() !== 2)
+    note("compete:local", "Expected both correct answers after the round");
   if (a1 == null || a2 == null) {
     note("compete:local", "could not parse a race question on one of the player cards");
     break;
@@ -1268,10 +1272,12 @@ currentRoute = "round19:puzzles";
   now = await game("doku");
   if (now.level !== 2) note(currentRoute, `a second clean solve should master level 1: ${JSON.stringify(now)}`);
 
-  // With help: show cells until it is solved; the level stays.
+  // With help: reveal one cell and solve the rest; the level stays.
   await p.locator(".kmg-doku .kmg-btn-big").click();
   await p.waitForSelector(".kmg-doku-board");
-  for (let i = 0; i < 20 && !(await p.locator(".kmg-doku .kmg-banner-ok").count()); i++) await p.locator(".kmg-doku-reveal").click();
+  await p.locator(".kmg-doku-reveal").click();
+  if (!await p.locator(".kmg-doku-reveal").isDisabled()) note(currentRoute, "Repeated reveals allowed");
+  await fillPuzzle();
   const helped = (await p.locator(".kmg-doku .kmg-banner-ok").textContent().catch(() => "")) ?? "";
   if (!/vakje/.test(helped)) note(currentRoute, `a puzzle solved with help should say so: "${helped}"`);
   if ((await game("doku")).level !== 2) note(currentRoute, "a puzzle solved with help should not change the level");
@@ -1640,11 +1646,12 @@ currentRoute = "round20:thinking";
   if (!/Gedrukt: 0/.test((await p.locator(".kmg-machine-count").textContent()) ?? "")) note(currentRoute, "undo should take the press back");
   // The hint lights the next key, and the dead-end warning shows when the target slips away.
   await p.locator(".kmg-machine-hint").click();
+  if (!await p.locator(".kmg-machine-hint").isDisabled()) note(currentRoute, "Repeated calculator hints allowed");
   if ((await p.locator(".kmg-machine-key.is-hint").count()) !== 1) note(currentRoute, "the hint should light exactly one key");
   // A hint was used: solve it anyway, and the level must stay (a hinted solve is practice).
   for (const index of first.route) await p.locator(".kmg-machine-key").nth(index).click();
   await p.waitForSelector(".kmg-machine-result.kmg-banner-ok", { timeout: 4000 }).catch(() => note(currentRoute, "pressing the shortest route should solve it"));
-  if (!/⭐⭐⭐/.test((await p.locator(".kmg-machine-stars").textContent().catch(() => "")) ?? "")) note(currentRoute, "the shortest route should earn three stars");
+  if (await p.locator(".kmg-machine-stars").count()) note(currentRoute, "Practice should not award stars");
   let mNow = await game("machine");
   if (mNow.level !== 0) note(currentRoute, `a solve that used the hint should stay on level 0, not ${mNow.level}`);
   if (!(mNow.score > mBefore.score)) note(currentRoute, "a solved calculator puzzle paid no points");
@@ -1654,6 +1661,7 @@ currentRoute = "round20:thinking";
   const second = await routeOnScreen();
   for (const index of second.route) await p.locator(".kmg-machine-key").nth(index).click();
   await p.waitForSelector(".kmg-machine-result.kmg-banner-ok", { timeout: 4000 }).catch(() => note(currentRoute, "the second route was not accepted"));
+  if (!/⭐⭐⭐/.test(await p.locator(".kmg-machine-stars").textContent())) note(currentRoute, "A clean shortest route should earn three stars");
   mNow = await game("machine");
   if (mNow.level !== 1 || !mNow.cleared.includes(0)) note(currentRoute, `a par solve without a hint should master level 0: ${JSON.stringify(mNow)}`);
   if (shotDir) await p.screenshot({ path: path.join(shotDir, "rekenmachine-solved.png"), fullPage: true });
@@ -1668,7 +1676,7 @@ currentRoute = "round20:thinking";
     if (!keys) break;
     await p.locator(".kmg-machine-key").nth(1).click(); // the big + key at level 0
     const shown = Number(await p.locator(".kmg-machine-now").textContent());
-    dead = /kom je niet meer/.test((await p.locator(".kmg-machine-note").textContent().catch(() => "")) ?? "");
+    dead = /kom je niet meer/.test((await p.locator(".kmg-machine-note").allTextContents().then(lines => lines.join(" "))) ?? "");
     if (shown > target0) break;
   }
   const finalShown = Number(await p.locator(".kmg-machine-now").textContent().catch(() => "0"));
@@ -1683,7 +1691,7 @@ currentRoute = "round20:thinking";
   await setLevel(7);
   if ((await sideways()) > 1) note(currentRoute, `the calculator at level 7 scrolls sideways on a phone by ${await sideways()}px`);
   if ((await p.locator(".kmg-machine-key").count()) !== 5) note(currentRoute, "level 7 should have five keys");
-  console.log(`  rekenmachine: the shortest route read off the screen solved it for three stars, a hinted solve stayed, par without a hint mastered level 0`);
+  console.log(`  rekenmachine: a hinted route earned no stars, a hinted solve stayed, par without a hint mastered level 0`);
 
   // ---- Getallenbouwer ----------------------------------------------------
   await open("getallenbouwer");
@@ -1722,6 +1730,7 @@ currentRoute = "round20:thinking";
   }
   // The hint glows two cards and an operation.
   await p.locator(".kmg-bouw-hint").click();
+  if (!await p.locator(".kmg-bouw-hint").isDisabled()) note(currentRoute, "Repeated builder hints allowed");
   if ((await p.locator(".kmg-bouw-card.is-hint").count()) !== 2) note(currentRoute, `the hint should light two cards, lit ${await p.locator(".kmg-bouw-card.is-hint").count()}`);
   if ((await p.locator(".kmg-bouw-op.is-hint").count()) !== 1) note(currentRoute, "the hint should light one operation");
   // Undo and restart.

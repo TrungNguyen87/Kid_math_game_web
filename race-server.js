@@ -14,6 +14,7 @@
  * than one opponent. Every round is broadcast to every player at once, so
  * the client can show everyone's progress side by side.
  */
+import { randomUUID } from "node:crypto";
 import { WebSocketServer } from "ws";
 import {
   generateRaceProblem,
@@ -70,7 +71,7 @@ export class RaceRoomManager {
 
       ws.on("close", () => {
         if (currentRoomCode && currentPlayerId) {
-          this.handlePlayerDisconnect(currentRoomCode, currentPlayerId);
+          this.handlePlayerDisconnect(currentRoomCode, currentPlayerId, ws);
         }
       });
 
@@ -82,6 +83,14 @@ export class RaceRoomManager {
 
   /** Shared by the WS handler and the REST `/action` fallback endpoint. */
   handleMessage(ws, msg, registerContext) {
+    // Public scoreboard ids identify players but do not authorize actions.
+    if (["attach", "start_game", "submit_answer", "rematch"].includes(msg.type)) {
+      const room = this.rooms.get(msg.roomCode);
+      const player = room?.players.find(p => p.id === msg.playerId);
+      if (!player || player.token !== msg.playerToken) return;
+      if (ws && msg.type !== "attach" && player.ws !== ws) return;
+      if (!ws && msg.type === "attach") return;
+    }
     switch (msg.type) {
       case "ping":
         ws?.send(JSON.stringify({ type: "pong" }));
@@ -97,6 +106,7 @@ export class RaceRoomManager {
             type: "room_created",
             roomCode: room.code,
             playerId: player.id,
+            playerToken: player.token,
             settings: room.settings,
             players: this.sanitizePlayers(room),
           }),
@@ -135,6 +145,7 @@ export class RaceRoomManager {
             type: "room_joined",
             roomCode: room.code,
             playerId: player.id,
+            playerToken: player.token,
             settings: room.settings,
             status: room.status,
             players: this.sanitizePlayers(room),
@@ -156,7 +167,8 @@ export class RaceRoomManager {
           ws?.send(JSON.stringify({ type: "error", message: "Alleen de maker kan de race starten." }));
           return;
         }
-        if (room.players.length < MIN_PLAYERS_ONLINE) {
+        if (room.status !== "waiting") return;
+        if (room.players.filter(p => p.connected).length < MIN_PLAYERS_ONLINE) {
           ws?.send(JSON.stringify({ type: "error", message: "Wachten op meer spelers..." }));
           return;
         }
@@ -167,6 +179,7 @@ export class RaceRoomManager {
       case "submit_answer": {
         const room = this.rooms.get(msg.roomCode);
         if (!room) return;
+        if (msg.roundIndex !== room.currentRoundIndex) return;
         this.recordAnswer(room, msg.playerId, msg.answer);
         break;
       }
@@ -174,7 +187,7 @@ export class RaceRoomManager {
       case "rematch": {
         const room = this.rooms.get(msg.roomCode);
         if (!room) return;
-        this.resetGameForRematch(room);
+        if (room.status === "finished") this.resetGameForRematch(room);
         break;
       }
     }
@@ -188,11 +201,12 @@ export class RaceRoomManager {
     const cleanSettings = {
       category: settings.category || "bliksem",
       rounds: Math.min(15, Math.max(5, Number(settings.rounds) || 10)),
-      level: Math.min(5, Math.max(0, Number(settings.level) || 2)),
+      level: Math.min(5, Math.max(0, Number(settings.level ?? 2) || 0)),
     };
 
     const hostPlayer = {
       id: hostId,
+      token: randomUUID(),
       name: cleanPlayerName(hostName, "Speler 1"),
       isHost: true,
       score: 0,
@@ -227,22 +241,18 @@ export class RaceRoomManager {
     const room = this.rooms.get(code);
     if (!room) return { error: "Racecode niet gevonden. Controleer de code." };
     if (room.status !== "waiting" && room.status !== "finished") {
-      return { error: "Deze race is al begonnen!" };
+      return { error: "Deze race is al begonnen!", reason: "started" };
     }
 
     const trimmedName = cleanPlayerName(guestName, `Speler ${room.players.length + 1}`);
-    const existing = room.players.find((p) => p.name === trimmedName && !p.connected);
-    if (existing) {
-      existing.connected = true;
-      return { room, player: existing };
-    }
-
+    // A name alone cannot reclaim another player's seat or host privileges.
     if (room.players.length >= MAX_PLAYERS) {
-      return { error: `Deze race zit vol (maximaal ${MAX_PLAYERS} spelers).` };
+      return { error: `Deze race zit vol (maximaal ${MAX_PLAYERS} spelers).`, reason: "full" };
     }
 
     const guestPlayer = {
       id: generatePlayerId(),
+      token: randomUUID(),
       name: trimmedName,
       isHost: false,
       score: 0,
@@ -277,11 +287,11 @@ export class RaceRoomManager {
     }
   }
 
-  handlePlayerDisconnect(roomCode, playerId) {
+  handlePlayerDisconnect(roomCode, playerId, ws) {
     const room = this.rooms.get(roomCode);
     if (!room) return;
     const player = room.players.find((p) => p.id === playerId);
-    if (player) {
+    if (player && player.ws === ws) {
       player.connected = false;
       player.ws = null;
       this.broadcast(room, {
@@ -362,24 +372,18 @@ export class RaceRoomManager {
 
     const elapsedMs = Date.now() - room.roundStartTime;
     const problem = room.questions[room.currentRoundIndex];
+    if (elapsedMs > ROUND_SECONDS * 1000 || !problem.options.includes(answer)) return;
     const isCorrect = String(answer) === String(problem.answerDisplay);
     const points = racePoints(isCorrect, elapsedMs);
 
     const player = room.players.find((p) => p.id === playerId);
-    if (player) {
-      player.score += points;
-      if (isCorrect) player.correctCount++;
-      player.totalResponseTime += elapsedMs / 1000;
-    }
-
+    if (!player) return;
     room.roundAnswers[playerId] = { answer, elapsedMs, isCorrect, points };
 
     this.broadcast(room, {
       type: "player_answered",
       playerId,
-      playerName: player ? player.name : "",
-      isCorrect,
-      points,
+      playerName: player.name,
     });
 
     const connectedCount = room.players.filter((p) => p.connected).length;
@@ -398,6 +402,12 @@ export class RaceRoomManager {
 
     const results = room.players.map((p) => {
       const ans = room.roundAnswers[p.id] || { answer: "—", elapsedMs: ROUND_SECONDS * 1000, isCorrect: false, points: 0 };
+      // Post scores only at recap so neither polling nor WS leaks correctness.
+      if (room.roundAnswers[p.id]) {
+        p.score += ans.points;
+        if (ans.isCorrect) p.correctCount++;
+        p.totalResponseTime += ans.elapsedMs / 1000;
+      }
       return { id: p.id, name: p.name, ...ans };
     });
     const bestPoints = Math.max(0, ...results.map((r) => r.points));

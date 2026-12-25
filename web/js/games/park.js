@@ -117,13 +117,13 @@ export function build(id) {
 export function money(value, lang = getLanguage()) {
   const whole = Math.abs(value - Math.round(value)) < 1e-9;
   const text = whole ? String(Math.round(value)) : value.toFixed(2);
-  return `€${lang === "nl" ? text.replace(".", ",") : text}`;
+  return `€${(lang === "nl" || lang === "vi") ? text.replace(".", ",") : text}`;
 }
 
 /** A plain number with the language's decimal separator. */
 export function num(value, lang = getLanguage()) {
   const text = String(Number(value.toFixed(2)));
-  return lang === "nl" ? text.replace(".", ",") : text;
+  return (lang === "nl" || lang === "vi") ? text.replace(".", ",") : text;
 }
 
 /** How an answer is shown: money, a percentage, minutes or a plain number. */

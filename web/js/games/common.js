@@ -310,19 +310,19 @@ export function twoFieldAnswer(problem, api, { labelA, labelB, gradeFn, negative
 /** Format money with the selected language's decimal separator. */
 export function formatEuro(value, language) {
   const text = Number(value).toFixed(2);
-  return language === "nl" ? text.replace(".", ",") : text;
+  return (language === "nl" || language === "vi") ? text.replace(".", ",") : text;
 }
 
 /** Format a plain decimal with no trailing zeros, in the right separator. */
 export function formatDecimal(value, language) {
   const text = String(Number(Number(value).toPrecision(12)));
-  return language === "nl" ? text.replace(".", ",") : text;
+  return (language === "nl" || language === "vi") ? text.replace(".", ",") : text;
 }
 
 /** One decimal place, in the right separator (Getallen Universum). */
 export function formatNum1(value, language) {
   const text = Number(value).toFixed(1);
-  return language === "nl" ? text.replace(".", ",") : text;
+  return (language === "nl" || language === "vi") ? text.replace(".", ",") : text;
 }
 
 /** The sign-prefixed form negative-number questions read better with. */
