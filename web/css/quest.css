@@ -1,0 +1,590 @@
+/* Sky Quest. The classic appearance keeps its original shell and page DOM. */
+.quest-badge, .quest-logo, .quest-nav { display:none; }
+.cartoon .quest-badge {
+  display:block; flex:none; width:2.25rem; aspect-ratio:1; object-fit:contain;
+  filter:drop-shadow(0 3px 2px #17327921); pointer-events:none;
+}
+.cartoon span.quest-badge { background-image:url(../arcade/badges.webp); background-size:600% 600%; }
+.cartoon :is(.kmg-menu-icon,.school-icon,.kmg-tile-icon) > :last-child { display:none; }
+:root.cartoon {
+  --night:#162e63; --ocean:#175ae1; --sky-blue:#2276f4;
+  --paper:#f4f9ff; --shadow:0 4px #cbdffb,0 6px 12px #1638780d;
+  --lift:0 6px #b6d6fb,0 17px 32px #0e4b9d26;
+  --headline:0 .075em #10499e,0 .11em .13em #0054904a;
+  --font:Sky,system-ui,sans-serif;
+}
+:root.cartoon:not([data-theme]),:root.cartoon[data-theme="default"] {
+  --orange:#2475ee; --orange-dark:#185cca; --text:var(--night); --text-soft:#4e658c;
+  --surface-2:#edf5ff; --border:#d9e8ff; --green-dark:#087b52;
+  --green-soft:#dffbee; --amber-soft:#fff5cb; --red-soft:#ffe8ec;
+}
+.cartoon body:not(.sky-open) {
+  font:500 1.07rem/1.39 var(--font); color:var(--text); background:#bdeaff;
+}
+.cartoon body:not(.sky-open)::before {
+  content:""; position:fixed; z-index:-1; inset:0;
+  background:#8fdcff url(../arcade/sky.webp) center top / cover no-repeat;
+}
+.cartoon body:not(.sky-open) .kmg-main { max-width:74rem; padding:1.55rem 2rem 5rem; }
+.cartoon .kmg-main[aria-busy]:empty { opacity:1; }
+.cartoon .kmg-main[aria-busy]:empty::after {
+  content:""; display:block; margin:18vh auto; width:2.5rem; aspect-ratio:1;
+  border:.36rem solid white; border-top-color:var(--sky-blue); border-radius:50%;
+  animation:quest-wait .18s step-end, quest-spin .8s linear infinite;
+}
+@keyframes quest-wait { from { opacity:0; } }
+@keyframes quest-spin { to { transform:rotate(1turn); } }
+.cartoon body:not(.sky-open) :is(button,input,select,textarea) { font-family:inherit; }
+.cartoon :is(.quest,.kmg-topbar) :focus-visible { outline:3px solid #134fba; outline-offset:3px; }
+.cartoon :is(.quest,.kmg-topbar) a { text-underline-offset:.18em; }
+.cartoon .kmg-drawer { font-family:var(--font); }
+.cartoon .kmg-menu-icon { background:none; }
+.cartoon .kmg-menu-link { line-height:1.17; }
+.cartoon body:not(.sky-open) .kmg-drawer {
+  position:fixed; visibility:hidden; transform:translateX(-105%); inset:0 auto 0 0;
+  width:min(21rem,89vw); height:100dvh; z-index:40; border-radius:0 24px 24px 0;
+}
+.cartoon body.drawer-open:not(.sky-open) .kmg-drawer { visibility:visible; transform:none; }
+.cartoon body.drawer-open .kmg-scrim {
+  display:block; position:fixed; inset:0; z-index:30; background:#0a2459a3;
+}
+.cartoon body:not(.sky-open) .kmg-topbar {
+  display:flex; position:relative; gap:.68rem; min-height:4.5rem; z-index:21;
+  width:min(94%,79rem); padding:.48rem .85rem .48rem 1rem; margin:1.18rem auto 0;
+  background:#fff; border:0; border-radius:26px; box-shadow:0 5px #b6deff,0 10px 24px #06328022;
+}
+.cartoon .kmg-topbar-title,.cartoon .kmg-topbar-score-star { display:none; }
+.cartoon .quest-logo {
+  display:flex; align-items:center; gap:0; color:white; text-decoration:none; white-space:nowrap;
+  font:800 2rem/1 Sky,sans-serif; text-shadow:var(--headline); transform:rotate(-4deg); letter-spacing:-.052em;
+  -webkit-text-stroke:.13em #184697; paint-order:stroke fill; margin-right:auto;
+}
+.quest-logo b { color:#ffda35; font:inherit; margin-left:.13em; }
+.quest-logo .quest-badge { width:3.64rem; transform:rotate(-13deg); margin:-.5rem .3rem -.55rem -.23rem; }
+.cartoon .quest-nav { display:flex; align-items:center; gap:.24rem; margin:0 auto; }
+.quest-nav a {
+  display:flex; align-items:center; gap:.31rem; font-size:1.01rem; color:#425783; font-weight:750;
+  line-height:1; border-radius:16px; padding:.48rem .75rem; text-decoration:none;
+}
+.quest-nav a[aria-current] { color:#155ac8; background:#e8f2ff; }
+.quest-nav .quest-badge { width:1.94rem; }
+.cartoon .kmg-topbar-score { background:#eff6ff; border:0; color:var(--night); padding:.38rem .74rem; font-size:1.02rem; }
+.cartoon .kmg-topbar-score .quest-badge { width:1.72rem; }
+.cartoon .kmg-topbar-sep { background:#bfd5f0; margin-inline:.22rem; }
+.cartoon .kmg-topbar .kmg-langswitch {
+  background:#edf4ff; border:none; display:flex; flex:none; flex-wrap:nowrap; padding:4px; border-radius:14px; gap:0; margin:0;
+}
+.cartoon .kmg-topbar .kmg-langbtn {
+  padding:0; border:0; background:none; color:#51678b; font-size:.86rem;
+  font-weight:750; height:2rem; min-width:2.17rem; border-radius:10px;
+}
+.cartoon .kmg-topbar .kmg-langbtn.is-active { color:white; background:#236df2; box-shadow:0 2px #144ebe; }
+.cartoon .kmg-topbar .kmg-appearance, .cartoon .kmg-topbar .kmg-iconbtn {
+  margin:0; width:2.62rem; height:2.62rem; padding:0; border:0; flex:none; min-height:0;
+  background:#eaf3ff; border-radius:14px; color:var(--night); box-shadow:0 3px #cfdef8;
+}
+.cartoon .kmg-topbar .kmg-appearance { font-size:0; }
+.cartoon .kmg-topbar .kmg-appearance::before {
+  content:""; display:block; margin:auto; width:1.32rem; height:1.32rem; border-radius:4px;
+  background:linear-gradient(90deg,transparent 42%,#eaf3ff 42% 54%,transparent 54%),
+    linear-gradient(#26497d 29%,#eaf3ff 29% 42%,#26497d 42%);
+}
+.cartoon .kmg-topbar .kmg-iconbtn { order:10; background:#236af1; color:white; box-shadow:0 3px #134bb2; }
+
+/* Shared interactive showpiece. Keep motion inside the figure's box. */
+.quest-guide { position:relative; isolation:isolate; display:grid; place-items:center; min-width:0; aspect-ratio:1; flex:none; }
+.quest-guide .sky-display { width:100%; height:100%; cursor:grab; }
+.quest-guide .sky-display:active { cursor:grabbing; }
+.quest-guide .sky-display:disabled { opacity:1; cursor:default; }
+.quest-guide .sky-shadow { bottom:4%; }
+.quest-guide .sky-glint { width:4.7%; }
+.quest-guide .sky-glint:nth-of-type(3) { width:8%; }
+.quest :is(h1,h2,h3) { font-weight:800; letter-spacing:-.027em; }
+.quest :is(.kmg-page-hero,.kmg-page-emoji) { display:none; }
+.quest .kmg-page-title,.quest-welcome h1 {
+  display:block; color:white; font:800 clamp(2.2rem,4vw,3.8rem)/1.04 Sky,sans-serif;
+  letter-spacing:-.038em; -webkit-text-stroke:.106em #144493; paint-order:stroke fill; text-shadow:var(--headline);
+}
+.quest .kmg-page-sub,.quest .kmg-tagline,.quest-welcome p {
+  margin:.6rem 0 0; color:#153971; font-size:1.26rem; font-weight:650; line-height:1.29;
+}
+/* Home */
+.quest-welcome {
+  display:grid; align-items:center; grid-template-columns:58% 42%; max-width:59rem;
+  margin:.35rem auto 1.45rem; gap:0;
+}
+.quest-welcome-copy { position:relative; z-index:1; }
+.quest-welcome h1 { font-size:clamp(3.1rem,5.75vw,5.2rem); margin:0; }
+.quest-welcome h1 em { font-style:normal; color:#ffdf36; }
+.quest-welcome p { margin:.94rem 0 1.2rem; color:#0d3365; }
+.quest-welcome .quest-guide { height:clamp(16rem,35vh,21rem); width:auto; justify-self:center; }
+.quest-signin { display:flex; align-items:flex-start; justify-content:start; gap:.9rem; }
+.quest-signin .kmg-namecard {
+  width:47%; min-width:0; padding:0; background:transparent; margin:0; box-shadow:none; border:none;
+}
+.quest-signin .kmg-answer-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(100%); }
+.quest-signin input.kmg-textinput {
+  font-size:1.14rem; font-weight:600; color:var(--night); padding:0 1rem; background:white;
+  width:100%; max-width:none; border:3px solid white; box-shadow:0 5px #a0d4ff;
+  height:3.6rem; border-radius:18px;
+}
+.quest-signin input::placeholder { color:#697ea1; }
+.quest-signin .kmg-namenotice:empty { display:none; }
+.quest-signin .kmg-banner { font-size:.94rem; margin:.6rem 0 0; padding:.54rem .8rem; }
+.quest-start, .quest .kmg-btn-primary {
+  display:inline-flex; align-items:center; justify-content:center; gap:.55em;
+  color:#50290c; background:linear-gradient(#ffe97a,#ffbe13); border:2px solid #f59d0a;
+  border-radius:16px; box-shadow:inset 0 3px #fff495,0 4px #e78707;
+  font-weight:800; line-height:1.18; cursor:pointer;
+}
+.quest-start { padding:0 1.68rem; font-size:1.42rem; min-height:3.6rem; }
+.quest-start span { font-size:.8em; }
+.quest-jumps { display:flex; margin-top:1.38rem; gap:.55rem; }
+.quest-jumps button {
+  display:flex; align-items:center; text-decoration:none; cursor:pointer; padding:.29rem .88rem .29rem .52rem;
+  background:#f6fbffbd; border:1.5px solid white; color:#173979; font-weight:750; font-size:1.01rem;
+  gap:.35rem; border-radius:2rem;
+}
+.quest-jumps .quest-badge { width:1.66rem; }
+.quest .kmg-quickplay { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.16rem; margin:0 0 2.15rem; }
+.quest .kmg-quickplay .kmg-island { display:contents; }
+.quest .kmg-quickplay [data-place] {
+  position:relative; display:flex; align-items:center; justify-content:space-between; height:6.25rem; min-width:0;
+  background:linear-gradient(112deg,var(--light),var(--wash)); border:4px solid white;
+  padding:0 .86rem 0 36%; border-radius:25px; color:#162c61; text-decoration:none;
+  box-shadow:0 5px var(--base),0 10px 14px #2f4d9321; white-space:normal;
+  font:800 clamp(1.16rem,1.81vw,1.53rem)/1.04 Sky,sans-serif; letter-spacing:-.02em; text-align:left;
+}
+.quest [data-place=primary] { --light:#53d9ff; --wash:#d0f9ff; --base:#35a4d8; }
+.quest [data-place=island] { --light:#ffe056; --wash:#fff2b7; --base:#e99821; }
+.quest [data-place=arcade] { --light:#94ecb8; --wash:#d7ffec; --base:#31bd89; }
+.quest [data-place=baas] { --light:#d497ff; --wash:#f6dbff; --base:#975bd9; }
+.quest .kmg-quickplay .quest-badge {
+  width:40%; top:50%; left:-2%; transform:translateY(-56%) rotate(-7deg); position:absolute;
+  filter:drop-shadow(0 7px 4px #3b2b6b32);
+}
+.quest [data-place] > span:nth-child(2) { min-width:0; overflow-wrap:anywhere; }
+.quest [data-place] i { font:800 1.8rem/1 Sky,sans-serif; margin-left:.25em; }
+.quest-library,.quest-journey,.quest-board,.quest-levels,.quest:not(.kmg-home,.kmg-game) {
+  padding:clamp(1.2rem,2.4vw,2.1rem); border-radius:32px; box-shadow:var(--lift);
+  background:var(--paper); border:4px solid white; scroll-margin-top:1rem;
+}
+.quest-library-line { display:flex; align-items:center; justify-content:space-between; gap:.55rem; flex-wrap:wrap; }
+.quest-library h2,.quest-progress { font-size:2rem; margin:0; line-height:1.12; color:var(--night); }
+.quest .kmg-challenge-mode { font-size:1rem; color:#324e77; padding:.32rem .76rem; margin:0; border-radius:2rem; }
+.quest-filters { display:flex; gap:.45rem; flex-wrap:wrap; margin:1rem 0; }
+.quest-filters button,.quest .kmg-race-segment-btn {
+  display:flex; justify-content:center; align-items:center; gap:.37rem;
+  background:#e4edff; color:#435c8a; border:0; box-shadow:none; border-radius:14px;
+  padding:.62rem 1rem; font-size:1.04rem; font-weight:750; line-height:1.24; cursor:pointer;
+}
+.quest-filters button[aria-pressed=true],.quest .kmg-race-segment-btn.is-active {
+  background:linear-gradient(#3c8bff,#2363ec); box-shadow:0 3px #1149bc; color:white;
+}
+.quest .kmg-tilegroups { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.96rem; }
+.quest .kmg-tiles-group { display:none; }
+.quest .kmg-tiles { display:contents; }
+.quest .kmg-tilegroups:is([data-filter=reken],[data-filter=taal],[data-filter=denk],[data-filter=arcade],[data-filter=puzzel]) .kmg-tiles { display:none; }
+.quest .kmg-tilegroups[data-filter=reken] [data-group=reken].kmg-tiles,
+.quest .kmg-tilegroups[data-filter=taal] [data-group=taal].kmg-tiles,
+.quest .kmg-tilegroups[data-filter=denk] [data-group=denk].kmg-tiles,
+.quest .kmg-tilegroups[data-filter=arcade] [data-group=arcade].kmg-tiles,
+.quest .kmg-tilegroups[data-filter=puzzel] [data-group=puzzel].kmg-tiles { display:contents; }
+.quest .kmg-tile { gap:.18rem .62rem; min-width:0; padding:1rem .7rem; border-radius:19px; line-height:1.17; }
+.quest .kmg-tile .kmg-tile-icon,.quest .school-icon { padding:0; width:3.85rem; background:linear-gradient(145deg,#d9eaff,#edfbff); border-radius:18px; transform:none; }
+.quest .kmg-tile-icon .quest-badge,.quest .school-icon .quest-badge { width:100%; }
+.quest .kmg-tile:nth-child(3n+2) .kmg-tile-icon,.quest .school-tile:nth-child(3n) .school-icon { background:#ffefd7; }
+.quest .kmg-tile:nth-child(3n) .kmg-tile-icon,.quest .school-tile:nth-child(3n+2) .school-icon { background:#f2e9ff; }
+.quest .kmg-tile-name { font-size:1.15rem; font-weight:800; }
+.quest .kmg-tile-meta { font-size:.86rem; margin-top:.22rem; }
+.quest .kmg-tile-pips { margin:0; flex-wrap:wrap; }
+.quest .kmg-tile-new { background:#d8fff1; color:#05634b; font-size:.66rem; top:-.36rem; right:.49rem; }
+.quest-journey { margin-top:2rem; }
+.quest-progress { scroll-margin-top:1.2rem; margin-bottom:1.3rem; }
+
+/* The teacher and levels form a compact column next to the exercise. */
+.quest.kmg-game {
+  display:grid; grid-template-columns:minmax(0,39fr) minmax(0,61fr);
+  grid-template-areas:"guide task" "levels task" ". task";
+  grid-template-rows:auto auto 1fr; gap:1.28rem 2.2rem;
+  align-items:start; margin:1.2rem auto 0;
+}
+.quest-teacher { grid-area:guide; text-align:center; min-width:0; }
+.quest-neighbors { display:flex; gap:.3rem; align-items:center; justify-content:center; }
+.quest-neighbors a {
+  text-decoration:none; color:var(--night); display:grid; place-items:center;
+  width:2.55rem; height:2.55rem; font-size:2rem; background:white; box-shadow:0 3px #a6d8ff;
+  font-weight:800; border-radius:14px; line-height:1;
+}
+.quest-neighbors a:first-child { margin-right:auto; }
+.quest-neighbors a:last-child { margin-left:auto; }
+.quest-neighbors .quest-badge { width:2.94rem; }
+.quest-neighbors span:not(.quest-badge) {
+  font-size:1.23rem; color:white; font-weight:800; text-shadow:0 2px #1468c9;
+}
+.quest-teacher .quest-guide { width:clamp(11rem,29vh,17rem); margin:.28rem auto; }
+.quest-teacher .kmg-page-head { margin:0; }
+.quest-teacher .kmg-page-title { font-size:clamp(2rem,3.55vw,3rem); }
+.quest .kmg-tagline { margin:.58rem 0 0; font-size:1.1rem; text-wrap:balance; }
+.quest .quest-levels { grid-area:levels; width:100%; min-width:0; padding:1.05rem 1.21rem; background:white; border-radius:24px; }
+.quest .kmg-levelpicker { margin:0; }
+.quest .kmg-levelpicker-label { display:flex; justify-content:space-between; margin-bottom:.48rem; font-size:1.02rem; }
+.quest .kmg-school-link { font-size:.92rem; color:#255abd; }
+.quest .kmg-levelrow { gap:.28rem; max-width:100%; grid-template-columns:repeat(var(--kmg-levels,6),minmax(0,1fr)); }
+.quest .kmg-levelrow button.kmg-levelbtn,.quest .school-steps button {
+  padding:0; min-height:2.55rem; font-size:1.1rem; border:none; font-weight:800;
+  border-radius:11px; background:#eaf2ff; color:#435d90; box-shadow:0 3px #d4e4ff;
+}
+.quest .kmg-levelrow button.kmg-levelbtn.is-cleared,.quest .school-steps button.won { background:#cff6e7; color:#0e754e; }
+.quest .kmg-levelrow button.kmg-levelbtn.is-current,.quest .school-steps button[aria-pressed=true] {
+  background:linear-gradient(#3d8cff,#2265eb); color:white; box-shadow:0 3px #1149bc;
+}
+.quest .kmg-level-badge {
+  display:block; margin-top:.8rem; color:#3e5582; background:none; border:none;
+  padding:0; width:100%; text-align:center; font-size:1rem;
+}
+.quest-instructions { text-align:center; font-size:.96rem; margin:.42rem 0 0; }
+.quest-instructions summary { color:#1e59c3; font-weight:800; cursor:pointer; }
+.quest-instructions .kmg-intro { margin:.58rem 0 0; font-size:1rem; text-align:left; }
+.quest-board { min-width:0; width:100%; grid-area:task; background:var(--surface); padding:1.55rem; }
+.quest-board > :empty { display:none; }
+.quest-board .kmg-visual,.quest-board .kmg-visuals > * { min-width:0; max-width:100%; }
+.quest-board .kmg-visuals { gap:.5rem; }
+.quest:not(.kmg-compete) .kmg-question {
+  border:none; border-radius:20px; background:linear-gradient(112deg,#e1f3ff,#edf1ff);
+  color:var(--night); justify-content:center; padding:1.23rem 1rem; text-align:center;
+  font-weight:800; line-height:1.22;
+}
+.quest:not(.kmg-compete) .kmg-question::after,.quest:not(.kmg-compete) .kmg-question-emoji { display:none; }
+.quest[data-game=tafel] .kmg-question-text { font-size:clamp(1.71rem,3vw,2.52rem); }
+.quest :is(.kmg-padkey,.kmg-choice,.school-answers button) {
+  font-weight:800; line-height:1.23; overflow-wrap:anywhere; min-width:0;
+}
+.quest .kmg-padkey,.quest .kmg-choice:not(.is-right,.is-wrong),.quest .school-answers button:not(.right,.wrong) {
+  color:var(--night); border:2px solid #d5e5ff; background:#f4f9ff; box-shadow:0 4px #c7dbfa;
+}
+.quest .kmg-choice:nth-child(2n):not(.is-right,.is-wrong) { background:#f5f2ff; border-color:#e1dcff; box-shadow:0 4px #dcd7ff; }
+.quest .kmg-choice { border-radius:19px; }
+.quest .kmg-choice.is-right { box-shadow:0 4px #76d3b1; }
+.quest .kmg-choice.is-wrong { box-shadow:0 4px #ed9fa6; }
+.quest .kmg-answer { text-align:center; margin:.84rem 0; }
+.quest .kmg-answer-label { font-weight:750; font-size:1.04rem; }
+.quest .kmg-numinput,.quest .kmg-pad { max-width:21rem; margin-inline:auto; }
+.quest .kmg-numinput { height:3.47rem; padding:.25rem; font-weight:800; border-radius:16px; }
+.quest .kmg-pad { gap:.63rem; }
+.quest .kmg-padkey { padding:.28rem .12rem; border-radius:14px; font-size:1.42rem; }
+.quest .kmg-padkey-del { background:#ffe9ed; color:#bb2546; border-color:#ffd9e1; box-shadow:0 4px #f1c1cf; }
+.quest .kmg-actions { justify-content:center; align-items:center; margin:1.15rem auto .5rem; }
+.quest .kmg-btn-ghost { background:#eaf2ff; border:2px solid #d9e7ff; color:#1d54b6; border-radius:17px; box-shadow:0 3px #c3dbfd; }
+.quest .kmg-actions .kmg-btn { font-size:1.15rem; padding:.65rem 1.3rem; }
+.quest .kmg-expander { background:white; border:2px solid var(--border); border-radius:17px; }
+.quest .kmg-expander summary { background:#eef5ff; color:#224e98; font-weight:750; }
+.quest-board .kmg-extra .kmg-caption { margin:1.1rem 0 0; text-align:center; font-size:.93rem; }
+.quest .kmg-banner { border-radius:18px; line-height:1.3; }
+.quest .kmg-streaknote:empty,.quest .kmg-climb-host:empty { display:none; }
+.quest .kmg-race-segmented { gap:.3rem; padding:.33rem; background:#e9f2ff; border-radius:17px; border:none; }
+.quest .kmg-race-segment-btn { min-width:0; overflow-wrap:anywhere; }
+
+/* Grade practice, challenges, exploration, reference and family pages. */
+.quest { --band:linear-gradient(110deg,#bcecff,#d8f8ff); }
+.quest:not(.kmg-home,.kmg-game) {
+  max-width:68rem; margin:1rem auto 2rem;
+}
+.quest:not(.kmg-game) :is(.kmg-page-head,.school-header) {
+  position:relative; isolation:isolate; display:grid; align-content:center; justify-content:stretch; gap:.44rem;
+  min-height:11.5rem; padding:1.36rem 31% 1.36rem 1.8rem; margin:0 0 1.37rem;
+  background:var(--band); border:0; border-radius:23px; box-shadow:none;
+}
+.quest:not(.kmg-game) :is(.kmg-page-head,.school-header)::before {
+  content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit;
+  background:linear-gradient(90deg,transparent 58%,#ffffff57),radial-gradient(circle,#fff6 1.5px,transparent 2px) 0 0/19px 19px;
+  mask-image:linear-gradient(90deg,transparent 20%,black);
+}
+.quest:not(.kmg-game) :is(.kmg-page-head,.school-header) .quest-guide {
+  position:absolute; right:4%; width:min(27%,13.78rem); top:50%; transform:translateY(-51%);
+}
+.quest:not(.kmg-game) .kmg-page-title { font-size:clamp(2rem,3.4vw,3.08rem); line-height:1.04; margin:0; }
+.quest:not(.kmg-game) .kmg-page-sub { font-size:1.16rem; }
+.quest:is(.kmg-boss,.kmg-readme,.kmg-uitleg) { --band:linear-gradient(105deg,#d2ccff,#acacff 60%,#8763eb); }
+.quest:is(.kmg-rewards,.kmg-starroad) { --band:linear-gradient(105deg,#ffe499,#ffe897 54%,#ffb367); }
+.quest:is(.school,.kmg-bites) { --band:linear-gradient(105deg,#adf5ed,#a9f6e5 54%,#46d8dc); }
+/* Each region of the panorama is square. Fade out at the text edge. */
+.quest:is(.kmg-boss,.kmg-bites,.school,.kmg-compete,.kmg-starroad,.kmg-rewards) :is(.school-header,.kmg-page-head)::before {
+  left:55%; background:url(../arcade/worlds.webp) var(--scene,0%) 48% / 300% auto no-repeat;
+  mask-image:linear-gradient(90deg,transparent 1%,black 73%); opacity:.79;
+}
+.quest.kmg-boss { --scene:50%; }
+.quest:is(.kmg-compete,.kmg-starroad,.kmg-rewards) { --scene:100%; }
+.quest .school-picker { color:#164581; }
+.quest .school-year { min-height:2.51rem; border:none; padding:.32rem .84rem; border-radius:12px; }
+.quest .school-focus { font-size:1rem; font-weight:650; }
+.quest .school-body h2 { color:var(--night); font-weight:800; font-size:1.5rem; }
+.quest .school-tile { padding:.7rem; border-radius:18px; font-size:1.12rem; }
+.quest .school-icon { width:3.32rem; }
+.quest .school-medals { color:#4e6794; font-weight:700; font-size:.9rem; }
+.quest .school-track { color:#4263a4; }
+.quest .kmg-boss-card,.quest .kmg-bite-card,.quest .kmg-reward-card { border-radius:22px; background:var(--surface); }
+.quest .kmg-boss-grid { grid-template-columns:repeat(auto-fit,minmax(min(12.4rem,100%),1fr)); gap:1rem; }
+.quest .kmg-boss-card.is-locked { opacity:1; color:#534787; }
+.quest .kmg-boss-card.is-suggested { border:3px solid #ffbc23; }
+.quest .kmg-boss-stats {
+  background:linear-gradient(105deg,#d9e3ff,#eee4ff); border-radius:20px; border:0; justify-content:center;
+  grid-template-columns:auto minmax(0,auto); column-gap:1rem; align-items:center; padding:1rem;
+}
+.quest .kmg-boss-face > div { flex-direction:row; flex-wrap:wrap; gap:.68rem; align-items:center; }
+.quest .kmg-boss-face strong { color:#332670; font-size:1.26rem; }
+.quest .kmg-boss-stats .quest-guide { order:-1; grid-row:1 / 4; width:7.3rem; margin-block:-.5rem; }
+.quest .kmg-boss-fight { max-width:44rem; margin:auto; }
+.quest .kmg-boss-fight .kmg-caption { text-align:center; margin:.82rem 0; }
+.quest .kmg-bite-daily { background:linear-gradient(110deg,#fff1bc,#ffebb0 60%,#ffdb7d); }
+.quest .kmg-reward-card:is(.is-equipped,.is-unlocked) { background:#e3fff4; }
+.quest .kmg-reward-card.is-goal { background:#fff4bb; }
+.quest .kmg-reward-card.is-3d { background:linear-gradient(125deg,#dceeff,#f2e7ff); }
+.quest .kmg-reward-jump { gap:.5rem; margin:.82rem 0 1.25rem; }
+.quest .kmg-reward-jump a { background:white; color:#1c5dc0; }
+.quest .kmg-starroad-track { background:linear-gradient(#eff6ff,#e7eaff); border-radius:24px; }
+.quest .kmg-starroad-prize { border-radius:19px; }
+.quest .kmg-table-scroll { background:white; }
+.quest .kmg-table-scroll th { color:#264f90; background:#e4efff; }
+.quest .kmg-table-scroll tr:nth-child(even) { background:#f4f8ff; }
+.quest .kmg-table-scroll td,.quest .kmg-table-scroll th { padding:.61rem; }
+.quest .kmg-race-card { border-radius:23px; box-shadow:var(--shadow); }
+.quest-exit { display:none; }
+.quest .quest-exit {
+  display:block; float:right; border-radius:12px; background:white;
+  box-shadow:0 2px #b6d6fb; padding:0 .29rem; margin-left:.66rem;
+}
+.cartoon body.kmg-racing .kmg-main { padding:.7rem; }
+.cartoon body.kmg-racing .kmg-topbar { display:none; }
+.cartoon body.kmg-racing .quest.kmg-compete { margin:auto; padding:.48rem; border-radius:20px; }
+.cartoon .kmg-voyage .quest-guide { width:7rem; margin:0 auto -.32rem; }
+.cartoon .kmg-voyage { max-height:94svh; border-radius:30px; color:var(--night); font-family:var(--font); }
+.cartoon .kmg-voyage::backdrop { background:#112d68b0; }
+.quest .kmg-voyage .kmg-island-options button { background:white; color:var(--night); box-shadow:0 4px #9dc8f6; }
+.quest .kmg-voyage .kmg-island-options button:nth-child(2n) { background:#fff4ba; }
+@media(hover:hover) {
+  .quest-nav a:hover,.quest-jumps button:hover,.quest-filters button[aria-pressed=false]:hover { background:#d3e6ff; }
+  .quest :is([data-place],.quest-start,.kmg-btn-primary,.kmg-choice,.kmg-padkey,.quest-neighbors a):enabled:hover,
+  .quest a:is([data-place],.quest-neighbors a):hover { filter:brightness(1.04); transform:translateY(-2px); }
+  .quest .kmg-padkey:hover,.quest .kmg-choice:enabled:hover { border-color:#438fff; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .quest :is([data-place],.quest-start,.quest-filters button,.quest-jumps button,.quest-neighbors a) { transition:transform .15s,background-color .15s; }
+  .quest a:hover .quest-badge { transform:scale(1.04); }
+}
+.quest .quest-emoji { display:none; }
+.quest .kmg-levelrow button.kmg-levelbtn:not(.is-current) { border:none; }
+.quest.school button.sky-display {
+  padding:0; border:none; background:none; box-shadow:none; transform:none; min-height:0;
+}
+.quest.school button.sky-display:disabled { opacity:1; }
+.quest .kmg-race-mode-tab.is-active { background:#2367ed; border-color:#2367ed; }
+.quest .kmg-boss-card .kmg-caption { margin:.16rem 0; font-size:.94rem; }
+.quest .kmg-doku-key,.quest .kmg-duel-stepbtn,.quest .kmg-machine-key:not(.is-hint) { border-radius:14px; box-shadow:0 3px #bed8ff; }
+.quest .kmg-machine-target, .quest .kmg-bouw-target { border-radius:24px; }
+.quest .kmg-doku-board { border-radius:16px; }
+.quest .kmg-doku-cell.is-selected { background:#ffdf71; color:var(--night); }
+@media(max-width:1230px) {
+  .cartoon .quest-nav a { padding-inline:.48rem; }
+  .cartoon .quest-nav a span:last-child { display:none; }
+  .cartoon .quest-nav .quest-badge { width:2.27rem; }
+  .cartoon .quest-nav a { padding:.28rem .53rem; }
+  .quest .kmg-tilegroups { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .quest.kmg-game { column-gap:1.27rem; }
+  .quest .kmg-quickplay { gap:.8rem; }
+  .quest .kmg-quickplay [data-place] { padding-right:.56rem; height:5.25rem; }
+}
+@media(max-width:1020px) {
+  .cartoon body:not(.sky-open) .kmg-main { padding-inline:1.1rem; }
+  .quest-welcome { padding-inline:5%; }
+  .quest-signin { gap:.65rem; }
+  .quest-start { padding-inline:1.08rem; }
+  .quest .kmg-quickplay [data-place] { font-size:1.15rem; }
+  .quest .quest-levels { padding:.83rem; }
+  .quest .kmg-levelrow { gap:.21rem; }
+  .quest .kmg-levelrow button.kmg-levelbtn { font-size:1rem; min-height:2.22rem; border-radius:9px; }
+  .quest .kmg-level-badge,.quest .kmg-levelpicker-label { font-size:.94rem; }
+  .quest .kmg-school-link { font-size:.83rem; }
+  .quest-board { padding:1.1rem; }
+  .quest .kmg-tiles .kmg-tile-icon { width:3.26rem; }
+}
+@media(max-width:840px) {
+  .quest.kmg-game { display:flex; flex-direction:column; gap:1rem; max-width:42rem; margin:.27rem auto; }
+  .quest-teacher { width:100%; display:grid; grid-template-columns:1fr 2.45fr; align-items:center; gap:.3rem; text-align:left; }
+  .quest-teacher .quest-guide { grid-column:1; grid-row:1/4; width:90%; margin:auto; }
+  .quest-teacher .kmg-page-head,.quest .kmg-tagline,.quest-neighbors { grid-column:2; }
+  .quest-neighbors { justify-content:flex-start; }
+  .quest-neighbors a:first-child { margin:0; }
+  .quest-neighbors span:not(.quest-badge) { font-size:1rem; }
+  .quest-neighbors a { width:2rem; height:2rem; border-radius:11px; }
+  .quest-neighbors .quest-badge { width:2.12rem; }
+  .quest-teacher .kmg-page-title { font-size:2rem; }
+  .quest .kmg-tagline { font-size:1rem; margin:0; }
+  .quest-welcome { padding:0 1%; }
+  .quest-welcome p { font-size:1.12rem; }
+  .quest-welcome .quest-guide { width:100%; height:auto; }
+  .quest .kmg-tilegroups { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .quest .kmg-quickplay [data-place] { height:4.91rem; font-size:1.07rem; padding-right:.3rem; }
+  .quest .kmg-quickplay i { display:none; }
+  .quest .kmg-boss-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:710px) {
+  .cartoon body:not(.sky-open) .kmg-topbar { border-radius:19px; margin-top:.76rem; min-height:3.56rem; gap:.6rem; padding:.46rem .6rem; }
+  .cartoon .quest-logo { font-size:1.68rem; }
+  .quest-logo .quest-badge { width:2.83rem; }
+  .cartoon .kmg-topbar-score { padding:.22rem .39rem; font-size:.94rem; gap:.08rem; }
+  .cartoon .kmg-topbar-score .quest-badge { width:1.45rem; }
+  .cartoon .kmg-topbar .kmg-iconbtn { width:2.3rem; height:2.3rem; border-radius:12px; }
+  .cartoon body:not(.sky-open) .kmg-main { padding:1rem .82rem 2rem; }
+  .quest-welcome { margin:.56rem 0 1.24rem; grid-template-columns:62% 38%; }
+  .quest-welcome h1 { font-size:clamp(2rem,7.3vw,3rem); }
+  .quest-welcome p { margin:.5rem 0 1rem; font-size:1.04rem; }
+  .quest-welcome-copy { display:contents; }
+  .quest-welcome .quest-guide { grid-column:2; grid-row:1/3; }
+  .quest-signin,.quest-jumps { grid-column:1/-1; }
+  .quest-signin .kmg-namecard { width:50%; flex:1; }
+  .quest-signin input.kmg-textinput { height:3rem; border-radius:15px; font-size:1.03rem; padding-inline:.7rem; }
+  .quest-start { font-size:1.18rem; min-height:3rem; justify-content:center; border-radius:15px; }
+  .quest-jumps { margin-top:.95rem; justify-content:center; }
+  .quest-jumps button { font-size:.94rem; line-height:1.15; padding:.22rem .65rem; }
+  .quest .kmg-quickplay { gap:1rem .68rem; grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:1.65rem; }
+  .quest .kmg-quickplay [data-place] { font-size:1.12rem; padding-right:.42rem; min-height:4.15rem; height:100%; border-width:3px; border-radius:19px; }
+  .quest .kmg-quickplay .quest-badge { width:min(38%,5.5rem); transform:translateY(-53%); }
+  .quest-library,.quest-journey,.quest-board,.quest:not(.kmg-home,.kmg-game) {
+    padding:1rem; border-radius:23px; border-width:2px;
+  }
+  .quest:not(.kmg-home,.kmg-game) { margin-top:.4rem; }
+  .quest-library h2,.quest-progress { font-size:1.56rem; }
+  .quest .kmg-challenge-mode { padding:.26rem .65rem; font-size:.94rem; }
+  .quest-filters { gap:.48rem .3rem; margin:.82rem 0; }
+  .quest-filters button { padding:.51rem .7rem; font-size:.93rem; border-radius:12px; }
+  .quest .kmg-tilegroups { gap:.89rem .68rem; }
+  .quest .kmg-tile { padding:.67rem .6rem; border-radius:16px; gap:.36rem; }
+  .quest .kmg-tile-name { font-size:1.06rem; }
+  .quest .kmg-tile-meta { font-size:.82rem; }
+  .quest .kmg-tile-pips { gap:.16rem; }
+  .quest:not(.kmg-game) :is(.kmg-page-head,.school-header) { min-height:8.45rem; padding:1rem 31% 1rem .86rem; border-radius:18px; margin-bottom:.92rem; }
+  .quest:not(.kmg-game) .kmg-page-title { font-size:clamp(1.62rem,6.52vw,2rem); }
+  .quest:is(.kmg-boss,.kmg-bites,.school,.kmg-compete,.kmg-starroad,.kmg-rewards) :is(.school-header,.kmg-page-head)::before {
+    left:43%; opacity:.53; mask-image:linear-gradient(90deg,transparent 28%,black 95%);
+  }
+  .quest:not(.kmg-game) .kmg-page-sub { font-size:.96rem; margin:.43rem 0 0; }
+  .quest:not(.kmg-game) :is(.kmg-page-head,.school-header) .quest-guide { width:32%; right:0; }
+  .quest .school-icon { width:2.86rem; }
+  .quest .school-tile { padding:.51rem; font-size:1.02rem; }
+  .quest .school-year { font-size:.92rem; min-height:2.15rem; }
+  .quest .school-focus { font-size:.94rem; }
+  .quest .school-steps { grid-template-columns:repeat(10,minmax(0,1fr)); gap:.18rem; }
+  .quest .school-steps button { min-width:0; padding:0; border-radius:9px; font-size:.96rem; min-height:2.37rem; }
+  .quest .school-body h2 { font-size:1.22rem; }
+  .quest .kmg-race-segmented { flex-wrap:wrap; width:100%; }
+  .quest .kmg-race-segment-btn { font-size:.96rem; padding:.52rem .68rem; }
+  .quest .kmg-boss-grid { gap:.64rem; }
+  .quest .kmg-boss-card,.quest .kmg-race-card,.quest .kmg-card { padding:.76rem; }
+  .quest .kmg-boss-card .kmg-btn { padding:.52rem .6rem; font-size:.98rem; }
+}
+@media(max-width:540px) {
+  .quest .kmg-tilegroups { grid-template-columns:minmax(0,1fr); }
+  .quest .quest-levels { padding:.69rem .77rem; border-radius:18px; border-width:2px; }
+  .quest.kmg-game { gap:.91rem; margin-top:0; }
+  .quest-teacher .kmg-page-title { font-size:1.67rem; }
+  .quest .kmg-tagline { font-size:.91rem; }
+  .quest-neighbors a { font-size:1.52rem; flex:none; }
+  .quest-neighbors span:not(.quest-badge) { font-size:.91rem; }
+  .quest .kmg-levelpicker-label { font-size:.93rem; margin-bottom:.31rem; }
+  .quest .quest-levels .kmg-level-badge { font-size:.82rem; text-align:left; margin-top:.7rem; width:65%; }
+  .quest-instructions { text-align:right; font-size:.86rem; margin-top:-1.19rem; }
+  .quest-levels:has(.kmg-practice-nudge:not([hidden])) .quest-instructions { margin-top:.42rem; }
+  .quest-board { padding:.72rem; }
+  .quest-board .kmg-expander { margin:.58rem 0; }
+  .quest-board .kmg-expander > summary { padding:.49rem .66rem; }
+  .quest.kmg-game .kmg-question { padding:.85rem .61rem; font-size:1.27rem; border-radius:15px; }
+  .quest .kmg-answer { margin:.61rem auto; }
+  .quest .kmg-padkey { min-height:2.68rem; padding:.16rem; }
+  .quest .kmg-pad { gap:.49rem; }
+  .quest .kmg-choice { font-size:1.17rem; padding:.72rem .46rem; min-height:3.42rem; }
+  .quest .kmg-choices { gap:.64rem; }
+  .quest .kmg-actions .kmg-btn { font-size:1.02rem; padding:.6rem .87rem; }
+  .quest .kmg-card { overflow-wrap:anywhere; }
+  .quest :is(.kmg-intro,.kmg-expander) { font-size:1.01rem; }
+  .quest .school-grid { gap:.73rem; }
+  .quest .kmg-quickplay [data-place] { font-size:clamp(1rem,4.6vw,1.15rem); }
+  .quest .kmg-quickplay .quest-badge { max-width:4.6rem; }
+  .quest-journey,.quest-library,.quest:not(.kmg-home,.kmg-game) { padding:.73rem; }
+  .quest-welcome p { font-size:.95rem; }
+  .cartoon .quest-logo { font-size:1.39rem; }
+  .quest-logo .quest-badge { width:2.28rem; margin-right:.13rem; }
+  .cartoon .kmg-topbar-score { font-size:.82rem; }
+}
+@media(max-width:400px) {
+  .cartoon .kmg-topbar-score:has(.kmg-topbar-coins) { gap:0; }
+  .cartoon .kmg-topbar-score .quest-badge { width:1.3rem; }
+  .quest .kmg-levelrow { gap:.17rem; }
+  .quest .kmg-levelrow button.kmg-levelbtn { min-height:2.1rem; }
+  .quest .kmg-quickplay [data-place] { line-height:1.09; }
+  .quest-jumps button { padding:.16rem .43rem; font-size:.88rem; }
+  .quest .kmg-boss-card { padding:.62rem .37rem; }
+  .quest .school-medals { font-size:.8rem; }
+  .quest-start { padding-inline:.7rem; }
+  .quest .kmg-actions .kmg-btn { font-size:.99rem; padding:.52rem .65rem; }
+}
+.quest-opponent,.quest .kmg-boss-emoji { display:none; }
+.quest .quest-opponent { display:block; width:min(8rem,100%); margin:-.73rem 0 -.3rem; filter:drop-shadow(0 6px 6px #392a7129); }
+.quest .kmg-boss-card.is-locked { background:linear-gradient(147deg,#e1eaff,#fbfcff); }
+.quest .kmg-boss-card:nth-child(even).is-locked { background:linear-gradient(147deg,#efe8ff,#fbfcff); }
+.quest .kmg-boss-card .kmg-boss-name { color:var(--night); font-size:1.2rem; }
+.quest .kmg-boss-card:hover .quest-opponent { transform:rotate(5deg); }
+.quest .quest-signin .kmg-namecard { padding:0; }
+.quest .kmg-quickplay .sky-entry { gap:0; }
+@media(max-width:540px) {
+  .quest .kmg-boss-stats .quest-guide { width:5.1rem; }
+  .quest .quest-opponent { width:5.7rem; }
+  .quest .kmg-boss-card .kmg-boss-name { font-size:1.04rem; }
+}
+@media(max-width:900px) {
+  /* No flash of the desktop controls while moving them to the drawer. */
+  .cartoon .kmg-topbar :is(.kmg-langswitch,.kmg-appearance) { display:none; }
+}
+@media(max-width:980px) {
+  .cartoon .quest-nav { display:none; }
+}
+@media(min-width:1231px) {
+  .cartoon .quest-nav a { line-height:1.1; }
+  .cartoon .quest-nav a:last-child { padding-right:.3rem; }
+}
+@media(max-width:540px) {
+  .cartoon .kmg-topbar-score.long {
+    display:grid; grid-template-columns:auto 1fr; line-height:1;
+    font-size:.81rem; column-gap:.2rem; padding:.09rem .5rem; border-radius:12px;
+  }
+  .cartoon .kmg-topbar-score.long .kmg-topbar-sep { display:none; }
+  .quest .kmg-boss-stats { column-gap:.56rem; padding:.62rem; }
+  .quest .kmg-boss-face > div { gap:.28rem; }
+  .quest .kmg-boss-face strong { font-size:1.02rem; }
+  .quest .kmg-boss-hp,.quest .kmg-boss-hearts { letter-spacing:0; font-size:.93rem; }
+  .quest .kmg-boss-bar { white-space:nowrap; }
+}
+@media(max-width:355px) {
+  .cartoon .quest-logo { font-size:1.23rem; }
+  .quest-logo .quest-badge { width:1.93rem; }
+  .cartoon .kmg-topbar-score { font-size:.76rem; }
+  .cartoon body:not(.sky-open) .kmg-topbar { gap:.28rem; }
+  .quest .kmg-levelpicker-label { gap:.1rem; }
+  .quest .kmg-school-link { font-size:.76rem; }
+  .quest .kmg-challenge-mode { font-size:.83rem; }
+}
+/* Purchased themes tint the sky and panels, leaving the level states and
+   the red/green feedback colours alone. */
+:root.cartoon[data-theme]:not([data-theme=default]) {
+  --paper:color-mix(in srgb,var(--orange) 7%,white);
+}
+:root.cartoon[data-theme]:not([data-theme=default]) body:not(.sky-open)::before {
+  background-image:linear-gradient(115deg,var(--wash-a),var(--wash-b)),url(../arcade/sky.webp);
+}
+:root.cartoon[data-theme]:not([data-theme=default]) .quest-board .kmg-question {
+  background:color-mix(in srgb,var(--orange) 15%,white);
+}
+@media(min-width:981px) and (min-height:685px) {
+  .cartoon body:not(.sky-open) .kmg-topbar { position:sticky; top:.65rem; }
+  html.cartoon { scroll-padding-top:7rem; }
+}

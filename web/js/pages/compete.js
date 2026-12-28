@@ -41,6 +41,7 @@ import {
   cleanPlayerName,
 } from "../race-logic.js";
 import { pageHeader } from "../ui.js";
+import { badge } from "../sky/badges.js";
 import { levelLabel } from "../ui-bits.js";
 import { state } from "../state.js";
 import { settleAnswer } from "../gameflow.js";
@@ -190,6 +191,15 @@ class RaceClient {
     }
     this.ws = null;
   }
+}
+
+// Shared-screen racing uses the entire height. Keep a direct way out even
+// on a portrait phone where the normal navigation bar is out of the way.
+function roundHeader(indicator, timerBar) {
+  return el("div.kmg-race-play-header", {}, [
+    el("a.quest-exit", { href:"#/home", title:t("nav.home"), "aria-label":t("nav.home") }, [badge("home")]),
+    indicator, timerBar,
+  ]);
 }
 
 export function render(container) {
@@ -771,7 +781,7 @@ export function render(container) {
       choiceGrid.append(btn);
     });
 
-    append(viewPlay, el("div.kmg-race-play-header", {}, [indicator, timerBar]), scoreStrip, questionNode, choiceGrid, feedbackNode);
+    append(viewPlay, roundHeader(indicator, timerBar), scoreStrip, questionNode, choiceGrid, feedbackNode);
 
     const startTime = Date.now();
     onlineTimerInterval = setInterval(() => {
@@ -1017,7 +1027,7 @@ export function render(container) {
     // player's card on one screen at once - two children cannot both reach a
     // card that is below the fold, however well its buttons handle touch.
     const arena = el("div.kmg-race-arena.is-local", { style: { "--kmg-race-players": String(localNames.length) } }, cards);
-    append(viewPlay, el("div.kmg-race-play-header", {}, [indicator, timerBar]), arena);
+    append(viewPlay, roundHeader(indicator, timerBar), arena);
 
     localTimerInterval = setInterval(() => {
       if (localRoundEnded) {

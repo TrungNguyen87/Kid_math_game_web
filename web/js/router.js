@@ -14,6 +14,7 @@
 import { DEFAULT_ROUTE, findRoute } from "./nav.js";
 import { clear, nextFrame } from "./dom.js";
 import { t } from "./i18n.js";
+import { mountQuest } from "./sky/quest.js";
 
 let container = null;
 let cleanup = null;
@@ -62,6 +63,10 @@ async function render() {
     console.error("[router] cleanup failed", error);
   }
   cleanup = null;
+  // Cleanup restores the Classic DOM. Remove it before the next import can
+  // yield a frame, especially when visiting an exercise for the first time.
+  clear(container);
+  container.setAttribute("aria-busy", "true");
   currentPath = path;
 
   document.title = `${t(route.key)} · ${t("app.title")}`;
@@ -73,7 +78,8 @@ async function render() {
   } catch (error) {
     if (seq !== renderSeq) return;
     console.error("[router] failed to load", path, error);
-    clear(container);
+    container.removeAttribute("aria-busy");
+    container.classList.add("is-in");
     container.innerHTML =
       `<div class="kmg-banner kmg-banner-bad"><span class="kmg-banner-icon">⚠️</span>` +
       `<span class="kmg-banner-body"><span class="kmg-banner-msg">${t("app.load_error")}</span></span></div>`;
@@ -90,13 +96,17 @@ async function render() {
   // Abort if a newer route navigation has started while this module was loading.
   if (seq !== renderSeq || currentPath !== path) return;
 
-  // Clear immediately before rendering so concurrent loads never double-render
-  clear(container);
   container.scrollTop = 0;
   window.scrollTo({ top: 0 });
 
   container.classList.remove("is-in");
-  cleanup = module.render(container) || null;
+  const leave = module.render(container);
+  const removeQuest = mountQuest(container.firstElementChild, route);
+  container.removeAttribute("aria-busy");
+  cleanup = () => {
+    removeQuest?.();
+    leave?.();
+  };
   nextFrame(() => container.classList.add("is-in"));
 }
 

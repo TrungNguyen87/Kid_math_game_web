@@ -38,6 +38,7 @@ import { FEEDBACK_EMAIL, feedbackHref, levelIcon, levelLabel } from "../ui-bits.
 import { expander, pageHeader } from "../ui.js";
 import { getGameIllustration } from "../illustrations.js";
 import { bigCelebration, confetti, levelUpOverlay, toast } from "../fx.js";
+import { badge } from "../sky/badges.js";
 import * as sound from "../sound.js";
 
 const BUDDY_LINES = 8; // buddy.say_1 .. buddy.say_8
@@ -440,8 +441,8 @@ export function render(container) {
     for (const group of NAV_GROUPS) {
       const entries = GAME_NAV.filter((entry) => entry.group === group);
       if (!entries.length) continue;
-      tiles.append(el("h3.kmg-tiles-group", { text: t(`nav.group_${group}`) }));
-      const grid = el("div.kmg-tiles");
+      tiles.append(el("h3.kmg-tiles-group", { dataset:{group}, text: t(`nav.group_${group}`) }));
+      const grid = el("div.kmg-tiles",{dataset:{group}});
       for (const entry of entries) grid.append(tile(entry));
       tiles.append(grid);
     }
@@ -451,6 +452,8 @@ export function render(container) {
     const level = getLevel(entry.game);
     const max = getMaxLevel(entry.game);
     const tried = state.gamesTried.has(entry.game);
+    const name=t(`game.${entry.game}.name`);
+    const symbol=name.match(/^\p{Extended_Pictographic}\S*\s+/u)?.[0] || "";
     const node = el("a.kmg-tile", {
       href: `#/${entry.path}`,
       onClick: () => sound.playTap(),
@@ -467,11 +470,9 @@ export function render(container) {
     // already-tried game used to show.
     append(
       node,
-      entry.group === "arcade"
-        ? el("span.kmg-tile-icon.sky-thumb",{},[el("img",{src:"./arcade/"+entry.game+".webp",alt:""}),el("span",{text:entry.icon})])
-        : el("span.kmg-tile-icon", { text: entry.icon }),
+      el("span.kmg-tile-icon",{},[badge(entry.game),el("span",{text:entry.icon})]),
       el("span.kmg-tile-body", {}, [
-        el("span.kmg-tile-name", { text: t(`game.${entry.game}.name`) }),
+        el("span.kmg-tile-name", {}, [el("span.quest-emoji",{text:symbol}),name.slice(symbol.length)]),
         el("span.kmg-tile-meta", { text: `${t("common.level")} ${level}/${max} · ${levelLabel(level)}` }),
       ]),
       pips,
@@ -587,7 +588,7 @@ export function render(container) {
       ]),
     ]),
 
-    el("h2", { text: t("home.games_heading") }),
+    el("h2.quest-heading", { text: t("home.games_heading") }),
     tiles,
     passportHost,
 

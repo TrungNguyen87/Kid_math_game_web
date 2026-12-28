@@ -1,3 +1,4 @@
+import { badge } from "../sky/badges.js";
 import { el, clear } from "../dom.js";
 import { getLanguage, t } from "../i18n.js";
 import { GAME_NAV } from "../nav.js";
@@ -66,7 +67,7 @@ export function render(container) {
     function tile(game, icon, name) {
       const medals = steps.filter(s => best(game, s) >= PASS).length;
       return el("a.school-tile", { href:"#/primary?game=" + game }, [
-        el("span.school-icon", { text:icon }), name,
+        el("span.school-icon", {}, [badge(game),el("span",{text:icon})]), name,
         el("span.school-medals", { text:`🏅 ${medals}/${STEPS}` }),
       ]);
     }

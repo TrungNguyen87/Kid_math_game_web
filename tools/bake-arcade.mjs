@@ -6,15 +6,17 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch({args:["--no-sandbox","--enable-unsafe-swiftshader"]});
 try {
   const page = await browser.newPage();
-  await page.goto(process.argv[2] || "http://127.0.0.1:3000/", {waitUntil:"domcontentloaded"});
-  for(const key of ["vlieg","sprong","toren","kart"]) {
-    const {thumb,strip}=await page.evaluate(async key=>{
+  await page.goto(process.argv.find(arg=>arg.startsWith("http")) || "http://127.0.0.1:3000/", {waitUntil:"domcontentloaded"});
+  const guides=["bear","bot","owl","octo","claw","count","royal"];
+  for(const key of [...guides,...(process.argv.includes("--guides") ? [] : ["vlieg","sprong","toren","kart"])]) {
+    const {thumb,strip}=await page.evaluate(async ([key,guide])=>{
       const {studio,view}=await import("./js/sky/studio.js");
       const canvas=document.createElement("canvas");
       const model=studio(canvas,key);
       const encode=(image,quality)=>image.toDataURL("image/webp",quality).split(",")[1];
       model.render(648,.25,view[key]);
       const thumb=encode(canvas,.95);
+      if (guide) { model.dispose();return {thumb}; }
       const strip=document.createElement("canvas");
       const size=key==="kart"?176:112;
       strip.width=size*9;
@@ -28,9 +30,9 @@ try {
       }
       model.dispose();
       return {thumb,strip:encode(strip,.91)};
-    },key);
+    },[key,guides.includes(key)]);
     await writeFile("web/arcade/"+key+".webp", Buffer.from(thumb,"base64"));
-    await writeFile("web/arcade/"+key+"-play.webp", Buffer.from(strip,"base64"));
+    if (strip) await writeFile("web/arcade/"+key+"-play.webp", Buffer.from(strip,"base64"));
   }
 } finally {
   await browser.close();

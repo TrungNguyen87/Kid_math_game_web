@@ -2,6 +2,13 @@ import * as T from "../../arcade/three.module.js";
 import { makeToy } from "./models.js";
 
 export const view = {
+  octo: { yaw:-.24, pitch:.15, roll:.098 },
+  claw: { yaw:-.35, pitch:.12, roll:-.09 },
+  count: { yaw:-.17, pitch:.083, roll:-.066 },
+  royal: { yaw:-.31, pitch:.08, roll:.12 },
+  owl: { yaw:-.24, pitch:.09, roll:-.065 },
+  bot: { yaw:-.29, pitch:.11, roll:.087 },
+  bear: { yaw:-.31, pitch:.1, roll:-.09 },
   vlieg: { yaw:.39, pitch:.085, roll:.095 },
   sprong: { yaw:.42, pitch:.115, roll:-.04 },
   toren: { yaw:.31, pitch:.12, roll:.066 },
@@ -20,7 +27,7 @@ export function studio(canvas,key) {
   scene.add(pivot);
   pivot.add(model.root);
   model.root.position.y = key==="kart" ? -1.63 : key==="vlieg" ? -2.04 : -1.82;
-  const radius = {vlieg:2.33,sprong:2.22,toren:2.16,kart:2.36}[key];
+  const radius = {octo:2.28,claw:2.35,count:2.26,royal:2.27,owl:2.22,bot:2.23,bear:2.18,vlieg:2.33,sprong:2.22,toren:2.16,kart:2.36}[key];
   const camera = new T.OrthographicCamera(-radius,radius,radius,-radius,.1,30);
   camera.position.z=10;
   scene.add(new T.HemisphereLight(0xfffaff,0xd1aeff,1.58));

@@ -5,6 +5,30 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added (round 24 - Sky Quest across the full site)
+
+- Home now opens a game library with five subject filters, illustrated
+  shortcuts, a direct route to personal progress and a challenge for
+  returning players. The navigation bar keeps scores and coins in view.
+- Extended Three.js and WebGL2 to all 32 pages beyond Sky Arcade. Seven
+  additional models include a book-loving owl, a panda, a puzzle robot
+  and four new opponents. The Boss Arena shows each opponent on its card
+  and in the fight. Added 36 original icons rendered into one image.
+- Redesigned the exercise workspace, level controls, puzzles, grade
+  practice, lessons, Treasure Island, races, rewards, Star Road, guides
+  and parent dashboard. New text is available in Dutch, English and
+  Vietnamese. Exercise arrows move between games in the same category.
+- Guides settle while children read, support reduced motion and fall
+  back to local portraits without WebGL2. Classic style reuses the same
+  exercise, including partially entered answers. Added the new modules,
+  styles and artwork to the offline cache. A loading indicator covers
+  slower transitions between activities.
+
+**Verified** with `npm test` (327 passed), `npm run lint`,
+`npm run check:precache` (124 files), `npm run test:smoke` and
+`npm run test:pages` (36 routes each). Also passed the Sky Quest, Sky Arcade,
+Vietnamese, primary practice and Treasure Island browser tests.
+
 ### Added (round 23 - Sky Arcade and four animated 3D characters)
 
 - Open Sky Arcade from Home or any of the four existing arcade game

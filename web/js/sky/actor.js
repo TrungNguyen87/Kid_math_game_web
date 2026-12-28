@@ -2,10 +2,10 @@
 // coordinates, high-DPI text and keyboard/touch controls in a single canvas.
 import { el } from "../dom.js";
 
-export function createActor(key,host) {
+export function createActor(key,host,{guide=false}={}) {
   const cover=el("img",{src:"./arcade/"+key+".webp",alt:"",draggable:false});
-  const scenery=el("img",{src:key==="vlieg" ? "./arcade/sky.webp" : "./arcade/worlds.webp"});
-  const sprite=el("img",{src:"./arcade/"+key+"-play.webp",alt:""});
+  const scenery=!guide && el("img",{src:key==="vlieg" ? "./arcade/sky.webp" : "./arcade/worlds.webp"});
+  const sprite=!guide && el("img",{src:"./arcade/"+key+"-play.webp",alt:""});
   const canvas=el("canvas",{"aria-hidden":"true"});
   host.disabled=true;
   host.append(cover,canvas);
@@ -15,6 +15,9 @@ export function createActor(key,host) {
   // consume the reading or reaction time reserved by the game engine.
   let previewSlow=0, drawSlow=0, lastDraw=0;
   let last=0, angle=0, aim=0, start=0, dragged=false, down=false, spin=-5000;
+  // A lesson guide settles after the greeting. Wake it on interaction or a
+  // correct answer, leaving the GPU idle while a child reads or types.
+  let awake=0, cheer=-5000;
   const reset = () => {
     cancelAnimationFrame(raf);
     host.classList.remove("live");
@@ -24,28 +27,45 @@ export function createActor(key,host) {
     if (!studio || disposed || playing || lost) return;
     const age=(now-spin)/720;
     const spinning=age<1 && !motion.matches;
+    const joy=motion.matches ? 0 : Math.max(0,Math.sin(Math.PI*Math.min(1,(now-cheer)/760)));
     const moving=Math.abs(angle-aim)>.001;
-    if (!motion.matches || moving) raf=requestAnimationFrame(demo);
+    // If rendering takes over 95 ms repeatedly, stay on the last rendered
+    // pose between deliberate interactions. Don't queue GPU work behind a
+    // question's feedback, particularly on small software-rendered devices.
+    const idle=guide && previewSlow>=3 && !down && !spinning && !joy;
+    if (moving || (!motion.matches && !idle && (!guide || now<awake || down))) raf=requestAnimationFrame(demo);
+    if (guide && (host.hidden || host.getBoundingClientRect().bottom<0)) return;
     if (last && now-last < (previewSlow>=3 ? 100 : 1000/30)) return;
     if (last && now-last>95 && previewSlow<3) previewSlow++;
     last=now;
     angle += (aim-angle)*.26;
-    const size = Math.min(720, Math.max(256, Math.round(host.clientWidth * Math.min(devicePixelRatio,1.6))));
+    const pixels = Math.round(host.clientWidth * Math.min(devicePixelRatio,1.6));
+    const size = guide && host.clientWidth<180 ? 208 : Math.min(720, Math.max(256,pixels));
     const t=motion.matches ? .25 : now/1000;
     const yaw=view.yaw+angle+(spinning ? Math.PI*(1-Math.cos(age*Math.PI)) : 0);
-    studio.render(previewSlow>=3 ? 208 : size,t,{...view,yaw,wave:spinning ? Math.sin(age*Math.PI) : 0});
+    studio.render(previewSlow>=3 ? 208 : size,t,{
+      ...view,yaw,roll:view.roll+joy*.17,wave:spinning ? Math.sin(age*Math.PI) : joy*2,
+    });
     host.disabled=false;
     host.classList.add("live");
   };
+  function wake() {
+    awake=performance.now()+ (previewSlow>=3 ? 950 : 3200);
+    if (!playing && studio && !lost && !disposed) {
+      cancelAnimationFrame(raf);
+      raf=requestAnimationFrame(demo);
+    }
+  }
   function animate() {
     reset();
-    if (!playing && studio && !lost && !disposed) raf=requestAnimationFrame(demo);
+    wake();
   }
   canvas.addEventListener("webglcontextlost",e=>{ e.preventDefault();lost=true;host.disabled=true;reset(); });
   canvas.addEventListener("webglcontextrestored",()=>{lost=false;animate();});
   host.addEventListener("pointerdown",e=>{
     down=true;dragged=false;start=e.clientX;
     host.setPointerCapture(e.pointerId);
+    wake();
   });
   host.addEventListener("pointermove",e=>{
     if (!down) return;
@@ -57,18 +77,24 @@ export function createActor(key,host) {
   host.addEventListener("click",e=>{
     if (dragged && e.detail) return;
     if (motion.matches) { aim=aim===0?-.92:0;animate(); }
-    else spin=performance.now();
+    else { spin=performance.now();wake(); }
   });
 
-  import("./studio.js").then(module=>{
+  const load=()=>import("./studio.js").then(module=>{
     if (disposed) return;
     studio=module.studio(canvas,key);
     view=module.view[key];
+    if (guide) view={...view,yaw:-Math.abs(view.yaw)};
     animate();
   }).catch(()=>{lost=true;reset();});
 
+  // Avoid creating a context for intermediate pages during fast navigation.
+  const loading=setTimeout(load,guide ? 350 : 0);
   return {
     scenery,
+    celebrate() {
+      if (!motion.matches && previewSlow<3) { cheer=performance.now(); wake(); }
+    },
     rival(ctx,x,y,size,wobble) {
       if (!sprite.naturalWidth) return;
       ctx.save();
@@ -108,6 +134,7 @@ export function createActor(key,host) {
     },
     dispose() {
       disposed=true;
+      clearTimeout(loading);
       reset();
       studio?.dispose();
     },

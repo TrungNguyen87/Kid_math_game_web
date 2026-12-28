@@ -5,6 +5,27 @@ English and Vietnamese. Each of the 26 games has companion exercises for
 primary school. The original games still include advanced challenges,
 the Boss Arena, learning bites, rewards and the parent dashboard.
 
+## Sky Quest
+
+Open [Sky Quest](https://trungnguyen87.github.io/Kid_math_game_web/#/home)
+and choose a game by its picture. **Games** jumps to the library, where you
+can narrow the selection to maths, thinking games, reading, arcade or puzzles.
+**My adventure** goes straight to the buddy, daily quests, next challenge,
+progress and badges. The switch beside the library heading starts practice
+without hints. The four large shortcuts open grade practice, Treasure Island,
+Sky Arcade and the Boss Arena.
+
+Use the arrows beside an exercise's category to try the next or previous
+game in that group. **How to play** opens the instructions for that exercise.
+On a computer the layout button next to the language selector restores
+**Classic style**. On a phone or in Sky Arcade, use the menu. Both styles
+share profiles, levels and rewards.
+
+On WebGL2 devices, tap or drag the character to turn it. Characters settle
+after their greeting to give children time to read. The page also supports
+reduced motion. Questions, diagrams, controls and answers work independently
+of WebGL. Devices without it see local portraits of the same models.
+
 ## Practise by grade
 
 Open **🎒 Basisschool / Primary school / Tiểu học** in the menu, use the
@@ -141,9 +162,14 @@ interface and characters. Both styles use the same progress.
 Three.js animates the characters. The playfield and answers use a separate
 high-resolution canvas so the text stays sharp. On slower devices or when
 WebGL2 is unavailable, the game can draw from a strip of poses rendered
-from the same models. After editing the models, run
-`node tools/bake-arcade.mjs` with Playwright available and the local server
-running to rebuild the portraits and pose strips.
+from the same models. To rebuild the artwork with Playwright available
+and the local server running, use the following commands at the repository root.
+
+```bash
+node tools/bake-arcade.mjs          # all portraits and arcade pose strips
+node tools/bake-arcade.mjs --guides # only the lesson guides and bosses
+node tools/bake-badges.mjs          # the 36 illustrated navigation and subject icons
+```
 
 The offline files in `web/arcade/` include Three.js r170 and its
 RoundedBoxGeometry helper under the [MIT license](web/arcade/three-LICENSE.txt)
@@ -248,6 +274,7 @@ npm start &              # then:
 npm run test:smoke       # real Chromium: every route, gameplay, rewards, both race modes, phone, offline
 node tests/web/island-smoke.mjs  # rescue mission and challenge mode
 node tests/web/sky-smoke.mjs     # WebGL2 characters, Classic switch and offline phone controls
+node tests/web/quest-smoke.mjs   # Sky Quest routes, filters, in-progress answers and offline challenges
 node tests/web/primary-smoke.mjs # grade selection, language switches, scoring and offline practice
 node tests/web/vi-smoke.mjs      # Vietnamese navigation, style switch and phone layout
 npm run test:pages       # the deploy-stamped site served like GitHub Pages: sub-path, real 404s, offline

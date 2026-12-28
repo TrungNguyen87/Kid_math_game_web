@@ -48,6 +48,8 @@ import { generate as getallen } from "../games/getallen.js";
  */
 export const GENERATORS = { tafel, breuken, meten, procenten, algebra, meetkunde, verhoudingen, getallen };
 
+const portraits = {3:"octo",4:"claw",5:"count",6:"toren",7:"bot",8:"owl",9:"royal"};
+
 export function render(container) {
   const root = el("section.kmg-boss");
   let fight = null;
@@ -70,6 +72,7 @@ export function render(container) {
       grid.append(
         el(`div.kmg-card.kmg-boss-card${beaten ? ".is-beaten" : ""}${open ? "" : ".is-locked"}${level === suggested && !beaten ? ".is-suggested" : ""}`, { dataset: { boss: level } }, [
           el("span.kmg-boss-emoji", { text: BOSS_EMOJI[level], "aria-hidden": "true" }),
+          el("img.quest-opponent",{src:"./arcade/"+portraits[level]+".webp", alt:""}),
           el("strong.kmg-boss-name", { text: bossName(level) }),
           el("span.kmg-chip", { text: t("boss.card_level", { level }) }),
           level === suggested && !beaten ? el("span.kmg-boss-tag", { text: t("boss.suggested") }) : null,
@@ -148,7 +151,7 @@ export function render(container) {
 
   function paintFight() {
     const level = fight.level;
-    const stats = el("div.kmg-boss-stats", {}, [
+    const stats = el("div.kmg-boss-stats", {dataset:{opponent:portraits[level]}}, [
       el("div.kmg-boss-face", {}, [
         el("span.kmg-boss-emoji" + (result?.isCorrect ? ".is-hit" : ""), { text: BOSS_EMOJI[level], "aria-hidden": "true" }),
         el("div", {}, [el("strong", { text: bossName(level) }), el("span.kmg-chip", { text: t("boss.card_level", { level }) })]),

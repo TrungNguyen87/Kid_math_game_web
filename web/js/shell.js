@@ -21,6 +21,8 @@ import { currentRoute, onRouteChange } from "./router.js";
 import { applyTheme, equippedAvatarEmoji, goalInfo } from "./rewards.js";
 import { feedbackHref } from "./ui-bits.js";
 import * as sound from "./sound.js";
+import { badge } from "./sky/badges.js";
+import { questNav } from "./sky/quest.js";
 
 let previousScore = null;
 
@@ -66,13 +68,13 @@ export function buildShell(root) {
     }
     lastGroup = entry.group;
     const link = el("a.kmg-menu-link", { href: `#/${entry.path}`, dataset: { path: entry.path } }, [
-      el("span.kmg-menu-icon", { text: entry.icon }),
+      el("span.kmg-menu-icon", {}, [badge(entry.game || entry.path),el("span",{text:entry.icon})]),
       el("span.kmg-menu-label", { text: t(entry.key) }),
     ]);
     // On a phone the drawer covers the page, so a tap has to close it too.
     link.addEventListener("click", () => {
       sound.playTap();
-      if (window.matchMedia("(max-width: 900px)").matches || document.body.classList.contains("sky-open")) closeDrawer();
+      closeDrawer();
     });
     menu.append(el("li", {}, [link]));
   }
@@ -83,7 +85,7 @@ export function buildShell(root) {
     langGroup.append(
       el("button.kmg-langbtn", {
         type: "button",
-        text: label,
+        text: label, title: label, "aria-label":label,
         dataset: { lang: code },
         onClick: () => {
           sound.playTap();
@@ -124,11 +126,29 @@ export function buildShell(root) {
   try { cartoon = localStorage.getItem("kmg.appearance") !== "classic"; } catch { /* use default */ }
   function paintAppearance() {
     document.documentElement.classList.toggle("cartoon", cartoon);
+    syncBar();
     appearance.textContent = t(cartoon ? "app.classic" : "app.cartoon");
+    appearance.title = appearance.textContent;
   }
   drawer.append(brand, langGroup, appearance, playerRow, scoreBox, progressBox, menu, controls);
 
   root.append(scrim, drawer, el("div.kmg-content", {}, [topbar, main]));
+
+  const compact = matchMedia("(max-width: 900px)");
+  const quickNav = questNav(topbar);
+  // Keep the original language and style controls, including their listeners.
+  // On wide screens they sit in the toolbar, on phones in the menu.
+  function syncBar() {
+    const arcade = NAV.some(entry => entry.path === currentRoute() && entry.group === "arcade");
+    const wide = cartoon && !arcade && !compact.matches;
+    if (wide) topbar.append(langGroup,appearance);
+    else playerRow.before(langGroup,appearance);
+    for (const button of langGroup.children) {
+      button.textContent = wide ? button.dataset.lang.toUpperCase() : LANGUAGES[button.dataset.lang];
+    }
+    quickNav(currentRoute());
+  }
+  compact.addEventListener("change",syncBar);
 
   // --- painting -----------------------------------------------------------
 
@@ -182,12 +202,14 @@ export function buildShell(root) {
 
     // On a phone the drawer is closed, so the top bar is the only place the
     // coins show - and coins are what a child is actually watching.
+    topScore.setAttribute("aria-label",t("sidebar.score")+" "+state.totalScore+", "+t("sidebar.coins")+" "+state.coins);
+    topScore.classList.toggle("long",String(state.totalScore).length+String(state.coins).length>5);
     clear(topScore);
     topScore.append(
-      el("span.kmg-topbar-score-star", { text: "🌟" }),
+      el("span.kmg-topbar-score-star", { text: "🌟",title:t("sidebar.score") }), badge("sterrenpad"),
       el("strong", { text: String(state.totalScore) }),
       el("span.kmg-topbar-sep", { "aria-hidden": "true" }),
-      el("span.kmg-topbar-score-star", { text: "🪙" }),
+      el("span.kmg-topbar-score-star", { text: "🪙",title:t("sidebar.coins") }), badge("coin"),
       el("strong.kmg-topbar-coins", { text: String(state.coins) }),
     );
   }
@@ -268,13 +290,18 @@ export function buildShell(root) {
     document.body.classList.toggle("drawer-open", open);
     scrim.hidden = !open;
     menuButton.setAttribute("aria-expanded", String(open));
+    if (open) brand.focus({ preventScroll:true });
   }
   const closeDrawer = () => toggleDrawer(false);
 
   // Esc closes the drawer - it covers the page on a phone, so there has to be
   // a keyboard way out of it.
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") closeDrawer();
+    if (event.key === "Escape" && document.body.classList.contains("drawer-open")) {
+      closeDrawer();
+      const arcadeMenu = main.querySelector(".sky-bar > .sky-round:last-child");
+      (arcadeMenu || menuButton).focus({preventScroll:true});
+    }
   });
 
   // One answer fires several state changes in a row (score, streak, level,
@@ -293,7 +320,11 @@ export function buildShell(root) {
       paintProgress();
     });
   });
-  onRouteChange((path) => paintActive(path));
+  onRouteChange((path) => {
+    closeDrawer();
+    syncBar();
+    paintActive(path);
+  });
   onLanguageChange(() => {
     paintStatic();
     paintPlayer();

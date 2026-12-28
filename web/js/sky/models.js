@@ -97,7 +97,171 @@ export function makeToy(key) {
     }
   }
 
-  if (key === "vlieg") {
+  function crown(parent,y) {
+    const cap=joint(parent,0,y,.07);
+    cap.rotation.z=.12;
+    oval(cap,honey,0,0,0,.561,.212,.53);
+    for(let i=0;i<5;i++){
+      const a=i*2*pi/5;
+      const tip=joint(cap,.396*Math.sin(a),.046,.394*Math.cos(a));
+      tip.rotation.y=a;
+      point(tip,0xffcb25,0,0,0,.494,.5,0);
+      oval(tip,honey,0,.526,0,.077);
+    }
+    oval(cap,red,0,.086,.519,.097,.124,.088);
+  }
+
+  if (key==="octo" || key==="claw" || key==="count") {
+    const octo=key==="octo", claw=key==="claw";
+    const fur=octo ? 0xfb526b : claw ? 0x009db7 : 0x5949ab;
+    const shade=octo ? 0xbb193f : claw ? 0x134378 : 0x382361;
+    head=joint(body,0,octo?1.855:1.961,0);
+    oval(head,fur,0,0,0,1.215,1.14,1.103);
+    for (const s of sides) {
+      if (!octo && !claw) {
+        point(head,fur,s*.812,.455,0,.766,.928,-s*.568);
+        point(head,blush,s*.831,.568,.161,.465,.642,-s*.57);
+        oval(head,0xd4caff,s*.439,-.164,.591,.713,.717,.57,s*.28);
+      }
+      eye(head,s*.508,.016,octo || claw ? 1.007 : 1.118,1.23);
+      oval(head,shade,s*.486,.371,1.006,.194,.074,.067,s*.353).rotation.y=s*.37;
+      oval(head,blush,s*.782,-.204,octo || claw ? .814 : 1.064,.167,.077,.047).rotation.y=s*.466;
+    }
+    if (octo) {
+      crown(head,1.063);
+      ring(head,0xff9383,0,-.249,1.096,.18,.094);
+      oval(head,0x73223c,0,-.249,1.11,.135,.135,.05);
+      for(let j=0;j<8;j++){
+        const a=j*pi/4;
+        const toe=joint(body,0,.882,0);
+        toe.rotation.y=a+.27;
+        line(toe,fur,[[0,.345,.406],[0,0,.684],[0,-.35,1.133],[0,-.24,1.48]],.292);
+        oval(toe,0xffb095,0,-.24,1.73,.155,.14,.071);
+      }
+    } else if(claw) {
+      tail=joint(body,0,1,-.61);
+      for(let j=0;j<8;j++){
+        const a=j*.336;
+        oval(tail,j%2 ? shade : fur,1.36*Math.sin(a),1.162*(1-Math.cos(a)),.3*Math.sin(a),.32);
+      }
+      point(tail,honey,.553,2.149,0,.499,.544,1.97);
+      oval(body,shade,0,.951,0,.941,.662,.799);
+      for(const s of sides){
+        for(let j=0;j<3;j++)oval(body,fur,s*(.743+j*.224),.565,-.48+j*.481,.267,.436,.267,s*.568);
+        const clawArm=joint(body,.971*s,1.147,.537);
+        clawArm.rotation.z=-s*.53;
+        oval(clawArm,0x22dacb,s*.352,0,0,.49,.517,.406);
+        for(const tip of sides)oval(clawArm,0x22dacb,s*.611,tip*.314,0,.413,.18,.294,tip*s*.29);
+      }
+      line(head,ink,[[-.183,-.31,1.074],[0,-.395,1.057],[.183,-.31,1.074]],.028);
+      for(const s of sides)oval(head,0x80e9fa,s*.141,.692,.89,.087);
+    } else {
+      oval(body,shade,0,.786,0,.629,.675,.566);
+      for(const s of sides) {
+        for(let j=0;j<3;j++) {
+          point(body,shade,s*(.715+j*.329),1.437,.039,.717,1.026-j*.12,s*(pi-.324));
+        }
+        line(body,red,[[s*.31,1.036,.594],[s*1.092,1.51,.114],[s*1.825,1.487,0]],.102);
+        oval(body,shade,s*.304,.256,.124,.25,.246,.286);
+        point(head,ivory,s*.264,-.331,1.105,.206,.224,pi);
+      }
+      oval(body,honey,0,1.055,.622,.193);
+      line(head,ink,[[-.341,-.284,1.146],[0,-.386,1.139],[.341,-.284,1.146]],.033);
+      oval(head,shade,0,1.029,0,.893,.114,.729);
+      box(head,shade,0,1.369,0,1.102,.693,1.063,.226);
+      box(head,red,0,1.211,0,1.111,.19,1.073,.089);
+    }
+  } else if (key === "owl") {
+    // Mae, a midnight-blue owl with copper spectacles and an open book.
+    const blue=0x30468f, gold=0xff9525;
+    oval(body,blue,0,1.31,0,.89,.98,.69);
+    oval(body,ivory,0,1.25,.25,.74,.85,.58);
+    head=joint(body,0,2.38,0);
+    oval(head,blue,0,0,0,1.23,1,.97);
+    for(const s of sides) {
+      point(head,blue,s*.77,.51,0,.851,.64,-s*.55);
+      point(head,0x68a1ff,s*.87,.61,.173,.472,.317,-s*.55);
+      oval(head,ivory,s*.457,-.06,.51,.674,.744,.48,-s*.2);
+      eye(head,s*.473,.016,.978,1.36);
+      ring(head,0x9b491e,s*.481,.039,1.026,.452,.073);
+      ring(head,honey,s*.481,.049,1.055,.45,.041);
+      oval(head,blush,s*.722,-.39,.86,.143,.078,.072);
+      oval(body,gold,.46*s,.46,.24,.31,.2,.39);
+      oval(body,blue,s*.841,1.236,.03,.35,.64,.326,-s*.31);
+      const book=joint(body,s*.45,1.047,.955);
+      book.rotation.set(-.37,s*.48,0);
+      box(book,ivory,0,.012,0,.983,.84,.159,.05);
+      box(book,red,0,0,.089,1.033,.902,.086,.04);
+      box(book,0xbd1235,0,0,-.077,1.033,.902,.083,.04);
+      box(book,honey,0,.139,.154,.47,.055,.05,.024);
+      box(book,honey,0,.031,.154,.26,.044,.05,.021);
+      oval(body,0x577aea,s*.892,1.086,.798,.164,.243,.22,-s*.47);
+    }
+    oval(head,gold,0,-.182,1,.155,.224,.182);
+    oval(head,honey,0,-.125,1.04,.175,.113,.171);
+    box(body,0xb80035,0,1.026,1.184,.149,.86,.141,.065).rotation.x=-.37;
+    for(let i=-1;i<=1;i++) oval(head,0x6399df,i*.182,.68-Math.abs(i)*.055,.7,.073,.135,.04,-i*.34);
+  } else if (key === "bot") {
+    // Byte, a floating mint puzzle robot with illuminated antennae.
+    const enamel=0x17dac8, dark=0x102e5e;
+    head=joint(body,0,2.357,0);
+    box(body,white,0,1.076,0,1.394,1.35,1.085,.51);
+    box(body,enamel,0,.952,.497,.779,.476,.201,.1);
+    for(const s of sides) {
+      box(body,white,s*.085,.962,.59,.276,.099,.085,.043).rotation.z=s*.89;
+      oval(body,dark,s*.406,.339,0,.257,.293,.255);
+      box(body,enamel,s*.406,.293,.117,.601,.535,.775,.245);
+      const arm=joint(body,s*.705,1.291,0);
+      arms.push(arm);
+      oval(arm,dark,0,-.21,0,.153,.382,.159);
+      box(arm,white,0,-.559,0,.47,.753,.552,.21);
+      oval(arm,enamel,0,-.814,.046,.255,.238,.274);
+      oval(head,dark,s*1.1,0,0,.26,.39,.39);
+      oval(head,enamel,s*1.196,0,0,.248,.322,.314);
+    }
+    box(head,white,0,0,0,2.365,1.733,1.571,.61);
+    box(head,dark,0,-.012,.536,2.084,1.367,.741,.36);
+    box(head,0x0b163e,0,-.026,.603,1.934,1.196,.695,.329);
+    for(const s of sides) {
+      const pupil=oval(head,0x62ffff,s*.412,.04,.975,.123,.209,.073);
+      eyes.push([pupil,.209]);
+      oval(head,blush,s*.602,-.185,.943,.098,.053,.025);
+      oval(head,white,s*.433,.123,1.044,.034);
+    }
+    line(head,0x62ffff,[[-.156,-.162,.963],[0,-.24,.963],[.156,-.162,.963]],.036);
+    box(head,dark,0,.981,0,.113,.453,.113,.05);
+    oval(head,honey,0,1.2,0,.201);
+    oval(head,white,-.044,1.277,.174,.046);
+  } else if (key === "bear") {
+    // Mochi, a panda cub with a school satchel and sunshine-yellow dungarees.
+    const dark=0x24213d;
+    box(body,0xff5038,0,1.2,-.54,1.6,1.53,.61,.28);
+    oval(body,ivory,0,1.137,0,.737,.809,.683);
+    oval(body,honey,0,.883,0,.78,.599,.707);
+    box(body,0xffc326,0,1.087,.6,.82,.629,.235,.099);
+    for(const s of sides){
+      const arm=joint(body,s*.653,1.302,0);
+      arms.push(arm);
+      oval(arm,dark,0,-.324,0,.236,.488,.234);
+      oval(arm,0x644465,0,-.713,.116,.118,.098,.109);
+      oval(body,dark,s*.383,.336,.109,.32,.351,.369);
+      box(body,0xfc9721,s*.382,1.342,.532,.19,.705,.23,.084).rotation.z=-s*.18;
+      oval(body,red,s*.31,1.334,.722,.084);
+    }
+    head=joint(body,0,2.376,0);
+    oval(head,ivory,0,0,0,1.205,1.016,1.017);
+    for(const s of sides){
+      oval(head,dark,s*.864,.662,-.105,.406,.404,.336);
+      oval(head,0x58415f,s*.864,.662,.094,.27,.249,.15);
+      oval(head,ink,s*.471,0,.895,.304,.377,.13,s*.55).rotation.y=s*.37;
+      eye(head,s*.438,-.007,1.009,.99);
+      oval(head,blush,s*.677,-.307,.782,.14,.077,.068);
+    }
+    oval(head,ink,0,-.154,1,.113,.081,.083);
+    line(head,ink,[[-.126,-.28,.985],[0,-.344,.983],[.126,-.28,.985]],.023);
+    oval(head,0x28b898,-.1,.954,.11,.105,.266,.102,.976);
+    oval(head,0x83dd39,.13,1.002,.073,.125,.297,.09,-.663);
+  } else if (key === "vlieg") {
     // Pip, a sky-blue swallow with an aviator's scarf and brass goggles.
     oval(body,0x089adf,0,1.31,0,.79,.78,.70);
     oval(body,ivory,0,1.23,.33,.68,.68,.45);
@@ -187,9 +351,10 @@ export function makeToy(key) {
   } else {
     // Kiko the fox and Nori the little cave dragon share a biped skeleton.
     const fox = key === "sprong";
-    const fur = fox ? 0xff7523 : 0x9861f4;
-    const coat = fox ? 0x08bda9 : 0x7d44dd;
-    const boot = fox ? 0x147179 : 0x4e2c9c;
+    const royal=key==="royal";
+    const fur = fox ? 0xff7523 : royal ? 0x26be7d : 0x9861f4;
+    const coat = fox ? 0x08bda9 : royal ? 0x008772 : 0x7d44dd;
+    const boot = fox ? 0x147179 : royal ? 0x004a55 : 0x4e2c9c;
     oval(body,coat,0,1.032,0,.69,.764,.551);
     oval(body,fox ? ivory : 0xffd555,0,.996,.351,.491,.55,.278);
     for (const s of sides) {
@@ -225,8 +390,8 @@ export function makeToy(key) {
         oval(head,fur,s*.946,-.158,.032,.24,.155,.31,s*.14);
       } else {
         point(head,0xffbc2c,s*.587,.56,.02,.514,.656,-s*.25);
-        oval(head,0xc489fd,s*.969,.163,0,.25,.437,.212,-s*.911);
-        oval(head,0xe199ff,s*.994,.16,.081,.17,.37,.18,-s*.91);
+        oval(head,royal?0x0c9265:0xc489fd,s*.969,.163,0,.25,.437,.212,-s*.911);
+        oval(head,royal?0x85eaa4:0xe199ff,s*.994,.16,.081,.17,.37,.18,-s*.91);
         oval(head,0xbf86fd,s*.132,.565,.683,.084,.058,.021);
         oval(head,0x663794,s*.158,-.216,1.068,.038,.053,.025);
       }
@@ -238,9 +403,10 @@ export function makeToy(key) {
       oval(head,ink,0,-.173,.943,.137,.094,.084);
       line(head,0x702c2b,[[-.156,-.355,.94],[0,-.422,.933],[.156,-.355,.94]],.024);
     } else {
-      oval(head,0xcf99ff,0,-.31,.669,.671,.352,.414);
+      oval(head,royal?0xa2efb9:0xcf99ff,0,-.31,.669,.671,.352,.414);
       line(head,0x4a276d,[[-.212,-.384,1.055],[0,-.47,1.051],[.212,-.384,1.055]],.024);
-      point(head,0xf84a84,0,.861,-.157,.388,.385,0);
+      if(royal) crown(head,.89);
+      else point(head,0xf84a84,0,.861,-.157,.388,.385,0);
     }
   }
 
@@ -252,7 +418,7 @@ export function makeToy(key) {
     for(const [o,k] of eyes) o.scale.y=k*blink;
     head.rotation.z=running ? .019*beat : .048*bounce;
     head.rotation.y=running ? 0 : .065*Math.sin(t*1.52);
-    body.position.y = running ? 0 : (key==="vlieg" ? .105 : .023)*bounce;
+    body.position.y = running ? 0 : (key==="vlieg" || key==="bot" ? .105 : .023)*bounce;
     if (scarf) scarf.rotation.z=.104*Math.sin(t*6);
     if (tail) tail.rotation.z=.19*Math.cos(t*4);
     arms.forEach((arm,j)=>{

@@ -9,6 +9,67 @@ rediscover them.
 
 ---
 
+## Session 23 — 28 December 2026
+
+**Branch** `work` for `main`
+
+### Asked
+
+Extend the interactive games' 3D design to the entire website, including
+the exercises and challenges. Preserve Classic and publish under the
+owner's GitHub identity.
+
+### Decisions and findings
+
+- Sky Quest covers the 32 routes outside Sky Arcade. The arcade retains
+  its four existing routes. Both use the same local Three.js renderer.
+  A guide uses one live model. Neighbouring cards use portraits and an
+  icon atlas so a library of games doesn't create dozens of contexts.
+- The router mounts the presentation after rendering each activity.
+  The original inputs, question, level picker and event handlers stay
+  intact. Changing appearance can therefore preserve a partly typed
+  answer. Treasure Island borrows the Home guide while open. Boss fights
+  switch the model at the start of a fight and reuse it across questions.
+- Moved game selection and grade practice above the long progress lists.
+  Gave challenge mode a place beside the game library. Profiles, hint
+  rules, timers, rewards and the learning content keep their existing
+  data and scoring logic. The race has a compact Home control during play.
+- The first wide browser run timed out looking for the park's wrong-answer
+  explanation after its short feedback window. Limited guide rendering on
+  small screens and stopped queuing animation frames on slow renderers
+  between interactions. The rerun completed all eight park visitors.
+- Six-digit totals need stacked rows on small screens. Added a natural
+  break in the Dutch Treasure Island label and checked both desktop and
+  mobile widths. All the new files fit into the existing static deployment.
+- Holding the next exercise's module request open exposed the previous
+  page in Classic style for a moment. The router now clears it during
+  cleanup and signals a busy state until the new page is ready.
+- The previous commit had the owner's name, but GitHub did not associate
+  the environment's configured email with a user. Use the authenticated
+  account's numeric GitHub noreply address for this commit only.
+
+### Verification
+
+- All 327 Node tests passed. Lint and the precache check passed for 124 files.
+- The full gameplay smoke test and GitHub Pages simulation both passed
+  across all 36 routes, including offline reloads.
+- `node tests/web/quest-smoke.mjs` checked WebGL2 on all 32 routes beyond
+  the arcade and during a boss fight. It also checked the category filters,
+  delayed navigation, a partially typed answer across style changes,
+  previous and next links, six-digit balances and offline challenges
+  at 320 pixels without WebGL.
+  Disabling the filter in a scratch copy made the test fail with 26 games
+  visible where eight were expected.
+- The Sky Arcade, Vietnamese, primary practice and Treasure Island tests
+  passed. The primary check played on a 360-pixel touch viewport and
+  tested every topic and an offline reload.
+
+### Still open
+
+Real-world battery use, GPU speed and mobile Safari need physical device
+testing. The visual checks here used Chromium with software WebGL2 and
+emulated touch screens.
+
 ## Session 22 — 28 December 2026
 
 **Branch** `work` for `main`
