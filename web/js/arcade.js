@@ -31,6 +31,7 @@ import { generateProblem as mathProblem } from "./games/bliksem.js";
 import { spellingQuestion } from "./games/spelling.js";
 import { vocabQuestion } from "./games/woorden.js";
 import * as sound from "./sound.js";
+import { lounge } from "./sky/lounge.js";
 
 /** Questions per run. A run also ends when the lives are gone. */
 export const QUESTIONS_PER_RUN = 12;
@@ -195,6 +196,7 @@ export function arcadeGame(spec) {
   const hasEndless = spec.endless === true;
 
   return function render(container) {
+    let sky;
     let phase = "idle"; // idle | running | finished
     let mode = readMode();
     let world = null;
@@ -284,9 +286,11 @@ export function arcadeGame(spec) {
       const sideBySide = getComputedStyle(play).gridTemplateColumns.trim().split(/\s+/).length > 1;
       const margin = parseFloat(getComputedStyle(stage).scrollMarginTop) || 0;
       const above = sideBySide ? 0 : host.getBoundingClientRect().top - play.getBoundingClientRect().top;
-      const room = window.innerHeight - margin - above - 10;
-      const available = sideBySide ? play.clientWidth * 0.62 : host.clientWidth || width;
-      const maxByHeight = (room * width) / height;
+      const controls = sky && !sideBySide ? play.querySelector(".kmg-arcade-foot").offsetHeight + 20 : 0;
+      const room = window.innerHeight - margin - above - controls - 10;
+      const wide = sky && sideBySide && window.innerHeight > 560;
+      const available = sideBySide && !wide ? play.clientWidth * 0.62 : host.clientWidth || width;
+      const maxByHeight = ((room - (wide ? 32 : 0)) * width) / height;
       const cssWidth = Math.floor(Math.max(150, Math.min(available, spec.maxWidth ?? 520, maxByHeight)));
       if (cssWidth === lastCssWidth && canvas.width) return;
       lastCssWidth = cssWidth;
@@ -303,7 +307,7 @@ export function arcadeGame(spec) {
     function drawFrame() {
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.clearRect(0, 0, width, height);
-      draw(ctx, world, colors);
+      draw(ctx, world, colors, sky?.actor);
       if (paused) {
         // A light veil and a banner at the top: the question and every answer
         // on the field stay readable, because thinking is what a pause is for.
@@ -391,7 +395,7 @@ export function arcadeGame(spec) {
       act(tap ? { tap } : {});
     });
     const onKey = (event) => {
-      if (phase !== "running") return;
+      if (phase !== "running" || document.body.classList.contains("drawer-open")) return;
       // P or Escape: pause / resume, in every arcade game.
       if (event.key === "p" || event.key === "P" || event.key === "Escape") {
         if (event.target instanceof HTMLInputElement) return;
@@ -436,7 +440,7 @@ export function arcadeGame(spec) {
         for (const event of events) handleEvent(event);
       }
       if (phase !== "running") return;
-      drawFrame();
+      if (!paused) drawFrame();
       if (world.hudVersion !== hudVersion) paintHud();
     }
 
@@ -610,7 +614,7 @@ export function arcadeGame(spec) {
       hudStats.append(
         el("span.kmg-arcade-stat", { text: runType === "endless" ? `✅ ${correct}` : `✅ ${correct}/${QUESTIONS_PER_RUN}` }),
         el("span.kmg-arcade-stat", { text: `x${multiplier}` }),
-        el("span.kmg-arcade-stat", { text: `🌟 ${runPoints}` }),
+        el("span.kmg-arcade-stat", { text: `${sky && state.equippedAvatar ? world.hero : "🌟"} ${runPoints}` }),
       );
       // A longer question can make the HUD taller than the reserved space;
       // re-fit (a no-op when nothing moved) so the playfield stays on screen.
@@ -668,6 +672,13 @@ export function arcadeGame(spec) {
 
     function paintIdle() {
       const best = readBest();
+      if (sky) {
+        sky.idle({mode:modeSwitch(),run:hasEndless ? runTypeSwitch() : null,best,
+          endless:runType==="endless",
+          how:t(gameKey+".how_to",{questions:QUESTIONS_PER_RUN,lives:LIVES}),
+          tip:t("arcade.endless_how",{hearts:HEART_EVERY})});
+        return;
+      }
       append(
         stage,
         el("p.kmg-answer-label", { text: t("arcade.mode_label") }),
@@ -694,11 +705,18 @@ export function arcadeGame(spec) {
       clear(play);
       append(
         play,
+        sky ? el("h1.sky-playing",{},[
+          el("img",{src:"./arcade/"+gameKey+".webp",alt:""}),
+          el("span",{},[
+            t(gameKey+".title"),
+            el("small",{text:t("common.level")+" "+runLevel}),
+          ]),
+        ]) : null,
         hudQuestion,
         hudStats,
         el("div.kmg-arcade-canvaswrap", {}, [canvas]),
         el("div.kmg-arcade-foot", {}, [
-          el("p.kmg-caption.kmg-arcade-hint", { text: `${t(`${gameKey}.controls`)} · ${t("arcade.pause_hint")}` }),
+          el("p.kmg-caption.kmg-arcade-hint", { text: sky ? t(gameKey+".controls") : `${t(`${gameKey}.controls`)} · ${t("arcade.pause_hint")}` }),
           pauseButton,
           el("button.kmg-btn.kmg-btn-ghost.kmg-arcade-stop", {
             type: "button",
@@ -782,6 +800,7 @@ export function arcadeGame(spec) {
 
     function paint() {
       clear(stage);
+      sky?.show(phase);
       shell.picker.refresh();
       if (phase === "idle") paintIdle();
       else if (phase === "running") paintRunning();
@@ -789,7 +808,18 @@ export function arcadeGame(spec) {
     }
 
     container.append(shell.root);
-    paint();
+    function applyLook() {
+      const modern = document.documentElement.classList.contains("cartoon");
+      if (Boolean(sky) === modern) return;
+      sky?.dispose();
+      sky = modern ? lounge({shell,stage,gameKey,startRun}) : null;
+      lastCssWidth=0;
+      paint();
+    }
+    const observer = new MutationObserver(applyLook);
+    observer.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
+    if (document.documentElement.classList.contains("cartoon")) applyLook();
+    else paint();
 
     // The router calls this on the way out: stop the loop and every listener
     // this page added outside its own DOM.
@@ -798,6 +828,8 @@ export function arcadeGame(spec) {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("resize", onResize);
+      observer.disconnect();
+      sky?.dispose();
       shell.destroy();
     };
   };

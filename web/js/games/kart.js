@@ -21,6 +21,7 @@
  * the other arcade games, step() is a pure function of (world, dt, input),
  * and tests/web/test_arcade.mjs races it with an autopilot.
  */
+import * as art from "../sky/paint.js";
 import { QUESTIONS_PER_RUN, arcadeGame, fitText } from "../arcade.js";
 
 const GAME_KEY = "kart";
@@ -291,7 +292,7 @@ function quad(ctx, x1, y1, w1, x2, y2, w2, color) {
   ctx.fill();
 }
 
-function drawRoad(ctx, world, dark) {
+function drawRoad(ctx, world, dark, actor) {
   const cam = world.pos - CAM_BACK;
   const SEG = 6;
   const first = Math.floor(cam / SEG) * SEG;
@@ -306,9 +307,9 @@ function drawRoad(ctx, world, dark) {
     const stripe = Math.floor(d / SEG) % 2 === 0;
     // Grass, kerb, road, lane marks.
     ctx.fillStyle = stripe ? (dark ? "#1b5e20" : "#7cb342") : dark ? "#2e7d32" : "#8bc34a";
-    ctx.fillRect(0, y2, WIDTH, y1 - y2 + 1);
+    if (!actor) ctx.fillRect(0, y2, WIDTH, y1 - y2 + 1);
     quad(ctx, WIDTH / 2, y1, ROAD_HALF * p1 * 1.12, WIDTH / 2, y2, ROAD_HALF * p2 * 1.12, stripe ? "#e53935" : "#fafafa");
-    quad(ctx, WIDTH / 2, y1, ROAD_HALF * p1, WIDTH / 2, y2, ROAD_HALF * p2, dark ? (stripe ? "#424242" : "#484848") : stripe ? "#757575" : "#7d7d7d");
+    quad(ctx, WIDTH / 2, y1, ROAD_HALF * p1, WIDTH / 2, y2, ROAD_HALF * p2, actor ? (stripe ? "#596890" : "#606e98") : dark ? (stripe ? "#424242" : "#484848") : stripe ? "#757575" : "#7d7d7d");
     if (stripe) {
       for (const edge of [-0.31, 0.31]) {
         quad(ctx, screenX(edge, p1), y1, 3.5 * p1, screenX(edge, p2), y2, 3.5 * p2, "rgba(255,255,255,0.8)");
@@ -485,32 +486,40 @@ function drawKart(ctx, x, y, s, body, driver, { flames = false, star = false, sp
   ctx.restore();
 }
 
-export function draw(ctx, world, colors) {
+export function draw(ctx, world, colors, actor) {
   const dark = colors.dark;
-  const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
-  sky.addColorStop(0, dark ? "#0d1b3e" : "#4fc3f7");
-  sky.addColorStop(1, dark ? "#283593" : "#e1f5fe");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, WIDTH, HORIZON + 1);
-  // Mountains, drifting a little with the distance travelled.
-  ctx.fillStyle = dark ? "#1a237e" : "#90a4ae";
-  const drift = (world.pos * 0.05) % 160;
-  for (let i = -1; i < 5; i++) {
-    const mx = i * 160 - drift;
+  if (actor) art.coast(ctx,actor,WIDTH,HEIGHT);
+  else {
+    const sky = ctx.createLinearGradient(0, 0, 0, HORIZON);
+    sky.addColorStop(0, dark ? "#0d1b3e" : "#4fc3f7");
+    sky.addColorStop(1, dark ? "#283593" : "#e1f5fe");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WIDTH, HORIZON + 1);
+    // Mountains, drifting a little with the distance travelled.
+    ctx.fillStyle = dark ? "#1a237e" : "#90a4ae";
+    const drift = (world.pos * 0.05) % 160;
+    for (let i = -1; i < 5; i++) {
+      const mx = i * 160 - drift;
+      ctx.beginPath();
+      ctx.moveTo(mx, HORIZON);
+      ctx.lineTo(mx + 80, HORIZON - 60 - (i % 2) * 22);
+      ctx.lineTo(mx + 160, HORIZON);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.fillStyle = dark ? "#fff9c4" : "#fff176";
     ctx.beginPath();
-    ctx.moveTo(mx, HORIZON);
-    ctx.lineTo(mx + 80, HORIZON - 60 - (i % 2) * 22);
-    ctx.lineTo(mx + 160, HORIZON);
-    ctx.closePath();
+    ctx.arc(WIDTH - 70, 52, 20, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.fillStyle = dark ? "#fff9c4" : "#fff176";
-  ctx.beginPath();
-  ctx.arc(WIDTH - 70, 52, 20, 0, Math.PI * 2);
-  ctx.fill();
 
-  drawRoad(ctx, world, dark);
-  drawScenery(ctx, world, dark);
+  if (actor) {
+    // Bridge the horizon to the farthest visible road segment.
+    const p = persp(VIEW);
+    quad(ctx,WIDTH/2,screenY(p)+2,ROAD_HALF*p*1.1,WIDTH/2,HORIZON,0,"#737eb2");
+  }
+  drawRoad(ctx, world, dark, actor);
+  if (!actor) drawScenery(ctx, world, dark);
 
   // Far to near: gates, bananas, the rivals ahead.
   const cam = world.pos - CAM_BACK;
@@ -523,7 +532,8 @@ export function draw(ctx, world, colors) {
         const dz = rival.pos - cam;
         if (dz <= CAM_BACK * 0.6 || dz > VIEW) return;
         const p = persp(dz);
-        drawKart(ctx, screenX(rival.x, p), screenY(p), p * 1.24, rival.color, rival.emoji);
+        if (actor) actor.rival(ctx,screenX(rival.x,p),screenY(p),117*p,rival.wobble);
+        else drawKart(ctx, screenX(rival.x, p), screenY(p), p * 1.24, rival.color, rival.emoji);
       },
     })),
   ].sort((a, b) => b.d - a.d);
@@ -531,7 +541,8 @@ export function draw(ctx, world, colors) {
 
   // The player's kart, a little in front of the camera.
   const p = persp(CAM_BACK);
-  drawKart(ctx, screenX(world.x, p), screenY(p), p * 1.24, colors.accent, world.hero, {
+  if (actor) art.racer(ctx,world,actor,screenX(world.x,p),screenY(p),world.x-LANES[world.lane]);
+  else drawKart(ctx, screenX(world.x, p), screenY(p), p * 1.24, colors.accent, world.hero, {
     flames: world.boost > 0 || world.star > 0,
     star: world.star > 0,
     spin: world.spin > 0 ? world.spin : 0,
@@ -552,10 +563,17 @@ export function draw(ctx, world, colors) {
     ctx.globalAlpha = 1;
   }
 
+  // Lane labels remain readable even before the pads reach the camera.
+  if (actor && world.question) {
+    world.question.options.forEach((value,lane)=>{
+      const selected=lane===world.lane;
+      art.plaque(ctx,value,(lane+.5)*WIDTH/3,88,123,46,PAD_COLORS[lane],selected?"#ffe270":"white");
+    });
+  }
   // Place and speed, top left, in a pill as wide as its text.
   ctx.font = `800 18px "Baloo 2", system-ui, sans-serif`;
   const place = world.shownPlace ?? placeOf(world);
-  const label = `🏁 ${place}/4 · ${Math.round(world.speed * 3.6)} ${world.speedUnit}`;
+  const label = (actor ? "" : `🏁 ${place}/4 · `) + `${Math.round(world.speed * 3.6)} ${world.speedUnit}`;
   ctx.fillStyle = "rgba(0,0,0,0.45)";
   roundRect(ctx, 10, 10, ctx.measureText(label).width + 22, 34, 12);
   ctx.fill();
@@ -564,7 +582,9 @@ export function draw(ctx, world, colors) {
   ctx.textBaseline = "middle";
   ctx.fillText(label, 20, 28);
 
-  if (world.phase === "ready") {
+  if (actor && world.phase === "ready") {
+    art.plaque(ctx,world.readyText,WIDTH/2,220,WIDTH*.72,51,"#143991","#286ff1","#fff");
+  } else if (world.phase === "ready") {
     ctx.fillStyle = dark ? "rgba(0,0,0,0.5)" : "rgba(255,255,255,0.8)";
     roundRect(ctx, 40, 190, WIDTH - 80, 60, 16);
     ctx.fill();

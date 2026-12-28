@@ -467,7 +467,9 @@ export function render(container) {
     // already-tried game used to show.
     append(
       node,
-      el("span.kmg-tile-icon", { text: entry.icon }),
+      entry.group === "arcade"
+        ? el("span.kmg-tile-icon.sky-thumb",{},[el("img",{src:"./arcade/"+entry.game+".webp",alt:""}),el("span",{text:entry.icon})])
+        : el("span.kmg-tile-icon", { text: entry.icon }),
       el("span.kmg-tile-body", {}, [
         el("span.kmg-tile-name", { text: t(`game.${entry.game}.name`) }),
         el("span.kmg-tile-meta", { text: `${t("common.level")} ${level}/${max} · ${levelLabel(level)}` }),
@@ -547,6 +549,9 @@ export function render(container) {
 
     el("div.kmg-quickplay", {}, [
       island(getLanguage()),
+      el("a.sky-entry", {href:"#/fladdervogel"},[
+        el("img",{src:"./arcade/vlieg.webp",alt:""}),"Sky Arcade",
+      ]),
       el("a.kmg-school-link", { href: "#/primary", text: "🎒 " + t("primary.link") }),
       el("label.kmg-switch.kmg-challenge-mode", {}, [
         el("input", { type: "checkbox", checked: hintsLocked(), onChange: e => lockHints(e.target.checked) }),

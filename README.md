@@ -129,6 +129,27 @@ top": mastering level 7 now pays its bonus and stars and leads on to level 8.
 Every wrong answer at these levels shows a **worked solution built from that
 question's own numbers** (`💡 Zo kan het: 47 × 53 = 50² − 3² = 2500 − 9 = 2491`).
 
+### Sky Arcade
+
+Choose **Sky Arcade** on Home, then pick the swallow, fox, dragon or red
+panda to change games. Drag the character to turn it or tap for a spin on
+WebGL2 devices. Pick maths or words, set the level and press Play. The
+question mark opens instructions in the selected language. Use the menu
+in the top right and choose **Classic style** to bring back the previous
+interface and characters. Both styles use the same progress.
+
+Three.js animates the characters. The playfield and answers use a separate
+high-resolution canvas so the text stays sharp. On slower devices or when
+WebGL2 is unavailable, the game can draw from a strip of poses rendered
+from the same models. After editing the models, run
+`node tools/bake-arcade.mjs` with Playwright available and the local server
+running to rebuild the portraits and pose strips.
+
+The offline files in `web/arcade/` include Three.js r170 and its
+RoundedBoxGeometry helper under the [MIT license](web/arcade/three-LICENSE.txt)
+and the Latin and Vietnamese subsets of Baloo 2 under the
+[SIL Open Font License](web/arcade/baloo-LICENSE.txt).
+
 ### Endless play and pause (the arcade games)
 
 Fladdervogel and Sprongheld no longer stop after twelve questions: **endless**
@@ -226,6 +247,7 @@ npm run check:precache   # every shipped file is in the service worker's cache l
 npm start &              # then:
 npm run test:smoke       # real Chromium: every route, gameplay, rewards, both race modes, phone, offline
 node tests/web/island-smoke.mjs  # rescue mission and challenge mode
+node tests/web/sky-smoke.mjs     # WebGL2 characters, Classic switch and offline phone controls
 node tests/web/primary-smoke.mjs # grade selection, language switches, scoring and offline practice
 node tests/web/vi-smoke.mjs      # Vietnamese navigation, style switch and phone layout
 npm run test:pages       # the deploy-stamped site served like GitHub Pages: sub-path, real 404s, offline

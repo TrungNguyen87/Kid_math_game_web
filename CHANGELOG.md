@@ -5,6 +5,24 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added (round 23 - Sky Arcade and four animated 3D characters)
+
+- Open Sky Arcade from Home or any of the four existing arcade game
+  links. Pick a game by its character, turn the model, choose a level
+  and start a round. The help panel supports Dutch, English and Vietnamese.
+- Rebuilt the playfields around a flying swallow, a running fox, a cave
+  dragon and a red panda racer. Added large lane labels for distant kart
+  answers and kept touch controls within reach on narrow screens.
+- Bundled Three.js, fonts, scenery and character poses for offline play.
+  Devices without WebGL2 get the same characters in rendered poses.
+  The menu's Classic style restores the old art and interface. Saved
+  levels, rewards, question generation and game physics are shared.
+
+**Verified** with `npm test` (327 passed), `npm run lint`,
+`npm run check:precache` (113 files), `npm run test:smoke` (36 routes),
+`npm run test:pages` and the Sky Arcade, Vietnamese, primary practice and
+Treasure Island browser tests.
+
 ### Added (round 22 - primary practice for every game in Dutch, English and Vietnamese)
 
 - Added **Basisschool / Primary school / Tiểu học** on Home, in the menu,

@@ -12,6 +12,7 @@
  * data and a pure function, so tests/web/test_arcade.mjs can fly the bird
  * with an autopilot and check that every right answer is reachable.
  */
+import * as art from "../sky/paint.js";
 import { LIVES, QUESTIONS_PER_RUN, arcadeGame, fitText } from "../arcade.js";
 
 const GAME_KEY = "vlieg";
@@ -319,34 +320,37 @@ function drawBird(ctx, world, colors) {
   ctx.restore();
 }
 
-export function draw(ctx, world, colors) {
+export function draw(ctx, world, colors, actor) {
   const dark = colors.dark;
-  const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
-  sky.addColorStop(0, dark ? "#16213e" : "#8fd3ff");
-  sky.addColorStop(1, dark ? "#2d3a66" : "#e3f6ff");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, WIDTH, GROUND);
+  if (actor) art.flight(ctx,world,actor,{width:WIDTH,height:HEIGHT,ground:GROUND,lanes:LANES,walls:WALLS,gateWidth:GATE_W});
+  else {
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, dark ? "#16213e" : "#8fd3ff");
+    sky.addColorStop(1, dark ? "#2d3a66" : "#e3f6ff");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WIDTH, GROUND);
 
-  // Slow parallax clouds.
-  ctx.fillStyle = dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.85)";
-  for (let i = 0; i < 4; i++) {
-    const span = WIDTH + 140;
-    const x = ((((i * 131 - world.time * 16) % span) + span) % span) - 70;
-    drawCloud(ctx, x, 60 + ((i * 97) % 300), 0.8 + (i % 2) * 0.35);
+    // Slow parallax clouds.
+    ctx.fillStyle = dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.85)";
+    for (let i = 0; i < 4; i++) {
+      const span = WIDTH + 140;
+      const x = ((((i * 131 - world.time * 16) % span) + span) % span) - 70;
+      drawCloud(ctx, x, 60 + ((i * 97) % 300), 0.8 + (i % 2) * 0.35);
+    }
+
+    for (const gate of world.gates) drawGate(ctx, gate, dark);
+
+    // Ground with moving stripes.
+    ctx.fillStyle = dark ? "#3e2f25" : "#8d6e63";
+    ctx.fillRect(0, GROUND, WIDTH, HEIGHT - GROUND);
+    ctx.fillStyle = dark ? "#2e7d32" : "#7cb342";
+    ctx.fillRect(0, GROUND, WIDTH, 12);
+    ctx.fillStyle = "rgba(0,0,0,0.12)";
+    const offset = (world.time * world.speed) % 28;
+    for (let x = -offset; x < WIDTH; x += 28) ctx.fillRect(x, GROUND + 16, 14, 6);
+
+    drawBird(ctx, world, colors);
   }
-
-  for (const gate of world.gates) drawGate(ctx, gate, dark);
-
-  // Ground with moving stripes.
-  ctx.fillStyle = dark ? "#3e2f25" : "#8d6e63";
-  ctx.fillRect(0, GROUND, WIDTH, HEIGHT - GROUND);
-  ctx.fillStyle = dark ? "#2e7d32" : "#7cb342";
-  ctx.fillRect(0, GROUND, WIDTH, 12);
-  ctx.fillStyle = "rgba(0,0,0,0.12)";
-  const offset = (world.time * world.speed) % 28;
-  for (let x = -offset; x < WIDTH; x += 28) ctx.fillRect(x, GROUND + 16, 14, 6);
-
-  drawBird(ctx, world, colors);
 
   for (const effect of world.effects) {
     ctx.globalAlpha = Math.max(0, 1 - effect.age / 0.9);
@@ -358,7 +362,9 @@ export function draw(ctx, world, colors) {
     ctx.globalAlpha = 1;
   }
 
-  if (world.phase === "ready") {
+  if (actor && world.phase === "ready") {
+    art.plaque(ctx,world.readyText,WIDTH/2,180,WIDTH*.72,51,"#143991","#286ff1","#fff");
+  } else if (world.phase === "ready") {
     ctx.fillStyle = dark ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.6)";
     roundRect(ctx, 40, 150, WIDTH - 80, 60, 16);
     ctx.fill();

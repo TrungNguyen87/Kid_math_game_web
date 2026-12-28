@@ -9,6 +9,53 @@ rediscover them.
 
 ---
 
+## Session 22 — 28 December 2026
+
+**Branch** `work` for `main`
+
+### Asked
+
+Redesign the interactive games and their characters with Three.js and
+WebGL. Keep the earlier interface available, commit under the owner's
+configured name and publish on GitHub.
+
+### Decisions and findings
+
+- The four Arcade games share input, the game loop, scoring and results.
+  Kept their routes and simulation. The Cartoon setting now opens a common
+  character selector. Classic restores the original screens and drawings.
+  The selected shop avatar appears beside the run score in Sky Arcade.
+- Built original articulated models and used one WebGL2 renderer for the
+  active game. Compositing the character onto the 2D field keeps labels,
+  hitboxes and touch coordinates aligned. The renderer is released on exit.
+- Software WebGL could take time away from reading answers. The preview
+  reduces its frame rate and resolution when slow. During play the game
+  can switch to a strip of poses baked from the same model. Keep the
+  strips and portraits in sync with `node tools/bake-arcade.mjs`.
+- Distant kart pads were hard to read on phones. Repeated the choices
+  above their lanes. Checked the menu with six-digit totals at 320 and
+  360 pixels and stacked long totals to keep sound and menu accessible.
+- The Pages deploy publishes only `web/`. Included Three.js r170, local
+  font subsets and their licenses, and checked font coverage in the
+  service worker manifest.
+
+### Verification
+
+- All 327 Node tests passed. Lint and the precache check passed for 113
+  files. The Chromium smoke suite passed 36 routes including phone play,
+  pause, offline reload and both race modes. The Pages simulation passed.
+- The new Sky Arcade test checked WebGL2 on all four routes, switching
+  styles, playing, results and leaving the arcade. It also played offline
+  with WebGL2 disabled on a 360 × 640 Vietnamese touch viewport. Disabling
+  the renderer in a scratch copy made the live character check fail.
+- The Vietnamese, primary practice and Treasure Island checks passed.
+
+### Still open
+
+Chromium software rendering and emulated mobile viewports cannot establish
+the frame rate on a particular phone or tablet. A real device check on
+mobile Safari would add coverage.
+
 ## Session 21 — 28 December 2026
 
 **Branch** `work` for `main`

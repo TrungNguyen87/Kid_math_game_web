@@ -72,7 +72,7 @@ export function buildShell(root) {
     // On a phone the drawer covers the page, so a tap has to close it too.
     link.addEventListener("click", () => {
       sound.playTap();
-      if (window.matchMedia("(max-width: 900px)").matches) closeDrawer();
+      if (window.matchMedia("(max-width: 900px)").matches || document.body.classList.contains("sky-open")) closeDrawer();
     });
     menu.append(el("li", {}, [link]));
   }
@@ -117,6 +117,7 @@ export function buildShell(root) {
       cartoon = !cartoon;
       try { localStorage.setItem("kmg.appearance", cartoon ? "cartoon" : "classic"); } catch { /* session only */ }
       paintAppearance();
+      closeDrawer();
     },
   });
   let cartoon = true;

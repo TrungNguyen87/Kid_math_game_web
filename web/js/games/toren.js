@@ -21,6 +21,7 @@
  * Like Fladdervogel and Sprongheld, the world is plain data and step() is
  * a pure function of (world, dt, input).
  */
+import * as art from "../sky/paint.js";
 import { LIVES, arcadeGame, fitText } from "../arcade.js";
 
 const GAME_KEY = "toren";
@@ -438,35 +439,41 @@ function drawGauge(ctx, world) {
   ctx.fillText("🌋", x, top + h + 14);
 }
 
-export function draw(ctx, world, colors) {
+export function draw(ctx, world, colors, actor) {
   const dark = colors.dark;
-  // The sky gets darker and starrier the higher the climb.
-  const height = Math.min(1, world.cam / (TOP_FLOOR * FLOOR_H));
-  const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-  sky.addColorStop(0, dark || height > 0.6 ? "#1a1446" : "#5c6bc0");
-  sky.addColorStop(1, dark ? "#3a2150" : "#ffab91");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, WIDTH, HEIGHT);
-  ctx.fillStyle = "rgba(255,255,255,0.8)";
-  for (let i = 0; i < 18; i++) {
-    const x = (i * 97) % WIDTH;
-    const y = (((i * 53 + world.cam * 0.3) % HEIGHT) + HEIGHT) % HEIGHT;
-    ctx.fillRect(x, y, 2, 2);
-  }
+  if (actor) art.cavern(ctx,world,actor,WIDTH,HEIGHT);
+  else {
+    // The sky gets darker and starrier the higher the climb.
+    const height = Math.min(1, world.cam / (TOP_FLOOR * FLOOR_H));
+    const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+    sky.addColorStop(0, dark || height > 0.6 ? "#1a1446" : "#5c6bc0");
+    sky.addColorStop(1, dark ? "#3a2150" : "#ffab91");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WIDTH, HEIGHT);
+    ctx.fillStyle = "rgba(255,255,255,0.8)";
+    for (let i = 0; i < 18; i++) {
+      const x = (i * 97) % WIDTH;
+      const y = (((i * 53 + world.cam * 0.3) % HEIGHT) + HEIGHT) % HEIGHT;
+      ctx.fillRect(x, y, 2, 2);
+    }
 
-  // Tower walls on both sides, bricks scrolling with the climb.
-  ctx.fillStyle = dark ? "#37474f" : "#78909c";
-  ctx.fillRect(0, 0, 14, HEIGHT);
-  ctx.fillRect(WIDTH - 32, 0, 32, HEIGHT);
-  ctx.strokeStyle = "rgba(0,0,0,0.25)";
-  ctx.lineWidth = 1.5;
-  const offset = ((world.cam % 24) + 24) % 24;
-  for (let y = -24 + offset; y < HEIGHT; y += 24) {
-    ctx.strokeRect(0, y, 14, 24);
-    ctx.strokeRect(WIDTH - 32, y, 32, 24);
+    // Tower walls on both sides, bricks scrolling with the climb.
+    ctx.fillStyle = dark ? "#37474f" : "#78909c";
+    ctx.fillRect(0, 0, 14, HEIGHT);
+    ctx.fillRect(WIDTH - 32, 0, 32, HEIGHT);
+    ctx.strokeStyle = "rgba(0,0,0,0.25)";
+    ctx.lineWidth = 1.5;
+    const offset = ((world.cam % 24) + 24) % 24;
+    for (let y = -24 + offset; y < HEIGHT; y += 24) {
+      ctx.strokeRect(0, y, 14, 24);
+      ctx.strokeRect(WIDTH - 32, y, 32, 24);
+    }
   }
 
   // The summit, visible from a few floors below.
+  const brick = (x,y,palette,w=PLATFORM_W) => actor
+    ? art.platform(ctx,x,y,w,PLATFORM_H,...palette)
+    : drawBrick(ctx,x,y,palette,null,1,w);
   const summitY = sy(world, TOP_FLOOR * FLOOR_H);
   if (summitY > -60 && !world.summit) {
     ctx.fillStyle = "#ffd54f";
@@ -480,14 +487,14 @@ export function draw(ctx, world, colors) {
 
   // The ground floor: a wide start pad.
   const groundY = sy(world, 0);
-  if (groundY < HEIGHT + 30) drawBrick(ctx, WIDTH / 2 - 9, groundY, ["#8d6e63", "#4e342e"], null, 1, WIDTH - 60);
+  if (groundY < HEIGHT + 30) brick(WIDTH / 2 - 9, groundY, actor ? ["#7781cb","#372584"] : ["#8d6e63","#4e342e"],WIDTH-60);
 
   // The path climbed so far.
   for (const step of world.path) {
     const y = sy(world, step.floor * FLOOR_H);
     if (y < -40 || y > HEIGHT + 40) continue;
     const colors = step.summit ? ["#ffd54f", "#f57f17"] : step.checkpoint ? ["#66bb6a", "#1b5e20"] : BRICKS[step.lane];
-    drawBrick(ctx, LANE_X[step.lane], y, colors);
+    brick(LANE_X[step.lane], y, colors);
     if (step.checkpoint || step.summit) {
       // A flag on the checkpoint.
       const fx = LANE_X[step.lane] + PLATFORM_W / 2 - 14;
@@ -511,6 +518,12 @@ export function draw(ctx, world, colors) {
   if (world.next) {
     const y = sy(world, world.next.floor * FLOOR_H);
     for (const platform of world.next.platforms) {
+      if (actor) {
+        const x=LANE_X[platform.lane];
+        brick(x,y,BRICKS[platform.lane]);
+        art.plaque(ctx,platform.option,x,y-25,PLATFORM_W,43,art.lanes[platform.lane]);
+        continue;
+      }
       const age = world.time - platform.bornAt;
       const pop = Math.min(1, 0.6 + age * 2.5);
       drawBrick(ctx, LANE_X[platform.lane], y, BRICKS[platform.lane], null, Math.min(1, 0.3 + age * 3));
@@ -541,7 +554,12 @@ export function draw(ctx, world, colors) {
     }
   }
 
-  drawHero(ctx, world.climber.x, sy(world, world.climber.h), world, colors);
+  if (actor) {
+    const turn=world.anim ? Math.sign(world.anim.to.x-world.anim.from.x)*.64 : .21;
+    actor.draw(ctx,world.climber.x,sy(world,world.climber.h)-29,70,world.time,{
+      running:true,yaw:turn,air:!!world.anim,hurt:world.invulnerable>0,
+    });
+  } else drawHero(ctx, world.climber.x, sy(world, world.climber.h), world, colors);
   drawLava(ctx, world);
   if (world.phase === "play") drawGauge(ctx, world);
 
@@ -555,7 +573,9 @@ export function draw(ctx, world, colors) {
   ctx.font = `800 17px "Baloo 2", system-ui, sans-serif`;
   ctx.fillText(`🧱 ${world.floor}/${TOP_FLOOR}`, 30, 28);
 
-  if (world.phase === "ready") {
+  if (actor && world.phase === "ready") {
+    art.plaque(ctx,world.readyText,WIDTH/2,180,WIDTH*.72,51,"#143991","#286ff1","#fff");
+  } else if (world.phase === "ready") {
     ctx.fillStyle = dark ? "rgba(0,0,0,0.45)" : "rgba(255,255,255,0.75)";
     roundRect(ctx, 34, 150, WIDTH - 68, 60, 16);
     ctx.fill();

@@ -32,6 +32,7 @@ PRECACHEABLE_SUFFIXES = {
     ".svg",
     ".webmanifest",
     ".webp",
+    ".woff2",
 }
 
 

@@ -8,12 +8,13 @@
  * row: jump over it, or lose one of three lives. Bumping a wrong block (or
  * running under all three) earns nothing, but costs no life either.
  *
- * The hero is the child's own equipped character from the reward shop, so
- * buying one changes who runs.
+ * Classic shows the equipped shop character. Sky Arcade puts the child's
+ * avatar beside the score and uses a rigged fox for the jumps.
  *
  * As in Fladdervogel, the world is plain data and step() a pure function
  * (tested in tests/web/test_arcade.mjs).
  */
+import * as art from "../sky/paint.js";
 import { LIVES, QUESTIONS_PER_RUN, arcadeGame, fitText } from "../arcade.js";
 
 const GAME_KEY = "sprong";
@@ -248,7 +249,7 @@ function drawHills(ctx, world, dark) {
   }
 }
 
-function drawBlock(ctx, row, index, world, dark) {
+function drawBlock(ctx, row, index, world, dark, actor) {
   const block = row.blocks[index];
   const bumpAge = block.bumpedAt == null ? null : world.time - block.bumpedAt;
   const lift = bumpAge != null && bumpAge < 0.2 ? Math.sin((bumpAge / 0.2) * Math.PI) * 8 : 0;
@@ -265,6 +266,11 @@ function drawBlock(ctx, row, index, world, dark) {
   } else if (row.resolved) {
     fill = dark ? "#6d4c41" : "#a1887f";
     edge = "#4e342e";
+  }
+  if (actor) {
+    const edgeColor = row.resolved ? edge : "#b9650a";
+    art.plaque(ctx,block.option,block.x+BLOCK_W/2,y+BLOCK_H/2,BLOCK_W,BLOCK_H,edgeColor,row.resolved?fill:"#ffe468");
+    return;
   }
   ctx.fillStyle = fill;
   roundRect(ctx, block.x, y, BLOCK_W, BLOCK_H, 6);
@@ -347,36 +353,39 @@ function drawRunner(ctx, world, colors) {
   ctx.fillText(world.hero, RUNNER_X, top + 13);
 }
 
-export function draw(ctx, world, colors) {
+export function draw(ctx, world, colors, actor) {
   const dark = colors.dark;
-  const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
-  sky.addColorStop(0, dark ? "#1a1f3d" : "#81d4fa");
-  sky.addColorStop(1, dark ? "#34406b" : "#e1f5fe");
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, WIDTH, GROUND);
+  if (actor) art.forest(ctx,world,actor,WIDTH,HEIGHT,GROUND);
+  else {
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, dark ? "#1a1f3d" : "#81d4fa");
+    sky.addColorStop(1, dark ? "#34406b" : "#e1f5fe");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, WIDTH, GROUND);
 
-  // A sun (or moon) and slow hills.
-  ctx.fillStyle = dark ? "#fff9c4" : "#ffeb3b";
-  ctx.beginPath();
-  ctx.arc(WIDTH - 60, 50, 22, 0, Math.PI * 2);
-  ctx.fill();
-  drawHills(ctx, world, dark);
+    // A sun (or moon) and slow hills.
+    ctx.fillStyle = dark ? "#fff9c4" : "#ffeb3b";
+    ctx.beginPath();
+    ctx.arc(WIDTH - 60, 50, 22, 0, Math.PI * 2);
+    ctx.fill();
+    drawHills(ctx, world, dark);
 
-  // Brick ground with a grass top, scrolling with the run.
-  ctx.fillStyle = dark ? "#4e342e" : "#a1664a";
-  ctx.fillRect(0, GROUND, WIDTH, HEIGHT - GROUND);
-  ctx.fillStyle = dark ? "#2e7d32" : "#66bb6a";
-  ctx.fillRect(0, GROUND, WIDTH, 8);
-  ctx.strokeStyle = "rgba(0,0,0,0.18)";
-  ctx.lineWidth = 2;
-  const offset = world.distance % 32;
-  for (let x = -offset; x < WIDTH; x += 32) {
-    ctx.strokeRect(x, GROUND + 10, 32, 18);
-    ctx.strokeRect(x + 16, GROUND + 28, 32, 18);
+    // Brick ground with a grass top, scrolling with the run.
+    ctx.fillStyle = dark ? "#4e342e" : "#a1664a";
+    ctx.fillRect(0, GROUND, WIDTH, HEIGHT - GROUND);
+    ctx.fillStyle = dark ? "#2e7d32" : "#66bb6a";
+    ctx.fillRect(0, GROUND, WIDTH, 8);
+    ctx.strokeStyle = "rgba(0,0,0,0.18)";
+    ctx.lineWidth = 2;
+    const offset = world.distance % 32;
+    for (let x = -offset; x < WIDTH; x += 32) {
+      ctx.strokeRect(x, GROUND + 10, 32, 18);
+      ctx.strokeRect(x + 16, GROUND + 28, 32, 18);
+    }
   }
 
   for (const obstacle of world.obstacles) drawObstacle(ctx, obstacle, world);
-  for (const row of world.rows) row.blocks.forEach((_, i) => drawBlock(ctx, row, i, world, dark));
+  for (const row of world.rows) row.blocks.forEach((_, i) => drawBlock(ctx, row, i, world, dark, actor));
 
   for (const coin of world.coins) {
     ctx.globalAlpha = Math.max(0, 1 - coin.age / 0.8);
@@ -390,9 +399,17 @@ export function draw(ctx, world, colors) {
     ctx.globalAlpha = 1;
   }
 
-  drawRunner(ctx, world, colors);
+  if (actor) {
+    const {runner}=world;
+    art.shadow(ctx,RUNNER_X,GROUND,18);
+    actor.draw(ctx,RUNNER_X,runner.y-23,57,world.time,{
+      running:world.phase==="play",yaw:.91,pitch:.1,air:!runner.onGround,hurt:world.invulnerable>0,
+    });
+  } else drawRunner(ctx, world, colors);
 
-  if (world.phase === "ready") {
+  if (actor && world.phase === "ready") {
+    art.plaque(ctx,world.readyText,WIDTH/2,90,WIDTH*.72,51,"#143991","#286ff1","#fff");
+  } else if (world.phase === "ready") {
     ctx.fillStyle = dark ? "rgba(0,0,0,0.35)" : "rgba(255,255,255,0.65)";
     roundRect(ctx, 60, 70, WIDTH - 120, 56, 16);
     ctx.fill();
