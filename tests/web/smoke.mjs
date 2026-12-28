@@ -37,6 +37,7 @@ const shotDir = shotIndex !== -1 ? args[shotIndex + 1] : null;
 const headed = args.includes("--headed");
 
 const ROUTES = [
+  "primary",
   "home",
   "leerhapjes",
   "tafel",

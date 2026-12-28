@@ -20,6 +20,10 @@ export function render(container) {
   root.append(
     pageHeader("readme.title", { subtitleKey: "readme.subtitle", emoji: "📘" }),
     raw("div.kmg-intro", tMd("readme.intro")),
+    el("div.kmg-card", {}, [
+      el("a.kmg-school-link", { href:"#/primary", text:"🎒 " + t("primary.link") }),
+      el("p", { text:t("primary.intro") }),
+    ]),
   );
 
   for (const n of SECTIONS) {

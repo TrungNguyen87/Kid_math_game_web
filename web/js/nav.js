@@ -14,6 +14,7 @@
  */
 export const NAV = [
   { path: "home", key: "nav.home", icon: "🎮", group: "start", load: () => import("./pages/home.js") },
+  { path: "primary", key: "nav.primary", icon: "🎒", group: "start", load: () => import("./pages/primary.js") },
   // Micro-lessons sit right under Start: the thing to suggest to a child who
   // only has five minutes. Not a levelled game, so no `game` key.
   { path: "leerhapjes", key: "nav.leerhapjes", icon: "🍪", group: "start", load: () => import("./pages/leerhapjes.js") },

@@ -547,6 +547,7 @@ export function render(container) {
 
     el("div.kmg-quickplay", {}, [
       island(getLanguage()),
+      el("a.kmg-school-link", { href: "#/primary", text: "🎒 " + t("primary.link") }),
       el("label.kmg-switch.kmg-challenge-mode", {}, [
         el("input", { type: "checkbox", checked: hintsLocked(), onChange: e => lockHints(e.target.checked) }),
         el("span.kmg-switch-track", {}, [el("span.kmg-switch-thumb")]),

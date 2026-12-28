@@ -13,7 +13,7 @@ export const TRANSLATIONS = {
     "app.classic": "↩ Klassieke stijl",
     "app.cartoon": "🦊 Tekenfilmstijl",
     "home.no_hints": "🛡️ Zelf proberen · zonder hints",
-    "app.title": "Reken- & Leesspellen voor Groep 6, 7 & 8",
+    "app.title": "Reken- & Leesspellen voor groep 1 t/m 8",
     "app.icon_caption": "Kies een spel uit het menu hierboven!",
     "app.menu": "Menu",
     "app.load_error": "Dit spel kon niet geladen worden. Meestal helpt het om de pagina opnieuw te laden.",
@@ -53,8 +53,8 @@ export const TRANSLATIONS = {
     "nav.uitleg": "Uitleg Concepten",
     "nav.dashboard": "Ouder Dashboard",
     "home.title": "Welkom bij de Reken- & Leesspellen!",
-    "home.subtitle": "Welcome to the Maths & Reading Games!",
-    "home.intro": "Hier kun je rekenen, lezen en spellen oefenen en punten verdienen! Kies hieronder een spel. Elk spel heeft 8 levels: hoe beter je speelt, hoe moeilijker het wordt — tot en met **groep 8**.",
+    "home.subtitle": "Oefen per groep of kies meteen een spel.",
+    "home.intro": "Kies **Oefen per groep** voor vijf vragen op jouw niveau. Wil je munten sparen? Kies dan hieronder een spel.",
     "home.player_saved": "Leuk dat je meedoet, {name}! Je naam wordt opgeslagen bij je resultaten.",
     "home.profile_loaded": "Welkom terug, {name}! Je opgeslagen voortgang is geladen: {score} punten.",
     "home.games_heading": "Spelletjes",
@@ -77,7 +77,7 @@ export const TRANSLATIONS = {
     "home.session_heading": "Jouw voortgang vandaag",
     "home.level_overview": "Levels per spel",
     "home.about_heading": "Over deze app",
-    "home.about_text": "Deze spellen zijn gemaakt voor kinderen in **groep 6, 7 en 8** (ongeveer 9-12 jaar) van de Nederlandse basisschool. Elk spel begint makkelijk en wordt automatisch moeilijker als je goed scoort. Levels 6 en 7 zijn **groep 8-niveau**, tot en met wat de doorstroomtoets vraagt. Een level dat je al beheerst levert geen munten meer op: dan wacht het volgende level op je!",
+    "home.about_text": "Kies **Oefen per groep** voor korte rondes van groep 1 tot en met 8. De gewone spellen beginnen makkelijk en worden automatisch moeilijker als je goed scoort. Levels 6 en 7 zijn **groep 8-niveau**, tot en met wat de doorstroomtoets vraagt. Een level dat je al beheerst levert geen munten meer op: dan wacht het volgende level op je!",
     "common.check": "Controleer! ✅",
     "common.next": "Volgende ➡️",
     "common.your_answer": "Jouw antwoord",
@@ -1508,7 +1508,7 @@ export const TRANSLATIONS = {
     "app.classic": "↩ Classic style",
     "app.cartoon": "🦊 Cartoon style",
     "home.no_hints": "🛡️ Challenge mode · no hints",
-    "app.title": "Maths & Reading Games for Groep 6, 7 & 8",
+    "app.title": "Primary Maths & Reading Games",
     "app.icon_caption": "Choose a game from the menu above!",
     "app.menu": "Menu",
     "app.load_error": "This game could not be loaded. Reloading the page usually fixes it.",
@@ -1548,8 +1548,8 @@ export const TRANSLATIONS = {
     "nav.uitleg": "Cheat Sheet",
     "nav.dashboard": "Parent Dashboard",
     "home.title": "Welcome to the Maths & Reading Games!",
-    "home.subtitle": "Welkom bij de Reken- & Leesspellen!",
-    "home.intro": "Practise maths, reading and spelling here and earn points! Pick a game below. Every game has 8 levels: the better you play, the harder it gets — all the way up to **groep 8**.",
+    "home.subtitle": "Practise by grade or jump straight into a game.",
+    "home.intro": "Choose **Practise by grade** for five questions at your level. Want to earn coins? Pick a game below.",
     "home.player_saved": "Great to have you, {name}! Your name will be saved with your results.",
     "home.profile_loaded": "Welcome back, {name}! Your saved progress is loaded: {score} points.",
     "home.games_heading": "Games",
@@ -1572,7 +1572,7 @@ export const TRANSLATIONS = {
     "home.session_heading": "Your progress today",
     "home.level_overview": "Levels per game",
     "home.about_heading": "About this app",
-    "home.about_text": "These games were made for children in **groep 6, 7 and 8** (roughly ages 9-12) of Dutch primary school. Every game starts easy and automatically gets harder as you score well. Levels 6 and 7 are **groep 8 level**, up to what the end-of-primary test asks. A level you've already mastered earns no more coins: then the next level is waiting for you!",
+    "home.about_text": "Choose **Practise by grade** for short rounds from preschool to Grade 6. The original games get harder as you score well. Levels 6 and 7 are **groep 8 level**, up to what the end-of-primary test asks. A level you've already mastered earns no more coins: then the next level is waiting for you!",
     "common.check": "Check! ✅",
     "common.next": "Next ➡️",
     "common.your_answer": "Your answer",
@@ -3008,3 +3008,6 @@ Object.assign(TRANSLATIONS.en, ROUND21.en);
 
 import { VI } from "./i18n-vi.js";
 TRANSLATIONS.vi = VI;
+
+import { addPrimaryLabels } from "./primary/copy.js";
+addPrimaryLabels(TRANSLATIONS);

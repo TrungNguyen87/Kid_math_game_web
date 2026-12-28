@@ -1,12 +1,33 @@
-# Reken- & Leesspellen voor Groep 6, 7 & 8
+# Reken- & Leesspellen voor groep 1 t/m 8
 
-Twenty-six maths, reading, arcade, puzzle and strategy games for Dutch
-children aged roughly 9–13 (groep 6, 7 and 8, and on into secondary school),
-in Dutch, English and Vietnamese, with ten difficulty levels (0–9) in the maths, thinking,
-puzzle and arcade games — levels 6–7 at groep 8, levels 8–9 at secondary-school
-(US grade 8) — plus a Boss Arena, one-minute learning bites, a star road of
-rewards for climbing, and a dashboard for parents. A page inside the app,
-**📘 Zo werkt het spel / How the game works**, explains all of it to the child.
+Practise maths, language, reasoning, arcade skills and strategy in Dutch,
+English and Vietnamese. Each of the 26 games has companion exercises for
+primary school. The original games still include advanced challenges,
+the Boss Arena, learning bites, rewards and the parent dashboard.
+
+## Practise by grade
+
+Open **🎒 Basisschool / Primary school / Tiểu học** in the menu, use the
+link beside a game's level picker, or go straight to
+[grade practice](https://trungnguyen87.github.io/Kid_math_game_web/#/primary).
+There are eight bands. The names are guides for choosing a starting point.
+Individual schools and national curricula can introduce topics at different times.
+
+| Dutch | English | Vietnamese | Example activities |
+|---|---|---|---|
+| Groep 1–2 | Preschool and kindergarten | Mầm non, mẫu giáo lớn | Count pictures, copy patterns, match letters |
+| Groep 3–4 | Grades 1–2 | Lớp 1–2 | Read clocks, share equally, follow a short story |
+| Groep 5–6 | Grades 3–4 | Lớp 3–4 | Find a fraction of a set, measure area, choose words in context |
+| Groep 7–8 | Grades 5–6 | Lớp 5, ôn cuối cấp | Solve percentage problems, infer meaning, plan winning moves |
+
+Pick any of ten steps (0–9) or try a mixed round with a question from each
+category. Four correct answers out of five earn a medal. Answers lock on
+the first tap. The optional reading button needs an installed voice in the
+selected language. It reads the prompt and any reading passage.
+
+Best scores are saved per player, language, grade, activity and step on this
+device. Practice counts towards session accuracy and the parent history.
+It leaves the original games’ levels, coins, badges and streaks unchanged.
 
 ## Choosing how to play
 
@@ -205,6 +226,7 @@ npm run check:precache   # every shipped file is in the service worker's cache l
 npm start &              # then:
 npm run test:smoke       # real Chromium: every route, gameplay, rewards, both race modes, phone, offline
 node tests/web/island-smoke.mjs  # rescue mission and challenge mode
+node tests/web/primary-smoke.mjs # grade selection, language switches, scoring and offline practice
 node tests/web/vi-smoke.mjs      # Vietnamese navigation, style switch and phone layout
 npm run test:pages       # the deploy-stamped site served like GitHub Pages: sub-path, real 404s, offline
 ```

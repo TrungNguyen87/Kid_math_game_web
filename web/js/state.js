@@ -14,6 +14,8 @@
  * Every read and write is wrapped: Safari private mode throws on the first
  * localStorage access, and a maths game must not white-screen because of it.
  */
+import { YEARS, QUESTIONS } from "./primary/cards.js";
+
 export const MIN_LEVEL = 0; // level 0 is the extra-gentle warm-up tier
 // Levels 0-5 are the groep 6/7 curve every game has always had; 6 and 7
 // (round 18) are groep 8 - "Kampioen" and "Legende". Round 21 added 8 and 9,
@@ -198,6 +200,17 @@ export function emitChange() {
 
 const prefs = readJson(PREFS_KEY, {});
 
+// Grade practice is independent of the adaptive game ladder. Existing profiles
+// start at Grade 1, with no conversion of their cleared levels or coins.
+function primaryProgress(saved) {
+  const year = saved?.year;
+  return {
+    year: Number.isInteger(year) && year >= 0 && year < YEARS ? year : 2,
+    best: Object.fromEntries(Object.entries(saved?.best ?? {}).filter(([, score]) =>
+      Number.isInteger(score) && score > 0 && score <= QUESTIONS)),
+  };
+}
+
 export const state = {
   // Session-scoped: these start fresh every time the app is opened, exactly
   // as they did per browser session in Streamlit.
@@ -211,6 +224,7 @@ export const state = {
   playerName: "",
   totalScore: 0,
   levels: freshLevels(),
+  primary: primaryProgress(),
   badges: [],
   // The reward shop's spendable balance - mirrors totalScore as it is earned,
   // but drops when spent, so totalScore stays a lifetime achievement number
@@ -276,6 +290,7 @@ export function saveCurrentProfile() {
   profiles[state.playerName] = {
     totalScore: state.totalScore,
     levels: { ...state.levels },
+    primary: { year: state.primary.year, best: { ...state.primary.best } },
     badges: [...state.badges],
     coins: state.coins,
     unlockedRewards: [...state.unlockedRewards].sort(),
@@ -317,6 +332,7 @@ export function saveCurrentProfile() {
 function resetPlayerFields() {
   state.totalScore = 0;
   state.levels = freshLevels();
+  state.primary = primaryProgress();
   state.badges = [];
   state.coins = 0;
   state.unlockedRewards = new Set();
@@ -350,6 +366,7 @@ export function applyProfile(name) {
     emitChange();
     return false;
   }
+  state.primary = primaryProgress(profile.primary);
   state.totalScore = profile.totalScore || 0;
   state.levels = Object.fromEntries(
     GAME_KEYS.map((k) => [k, profile.levels?.[k] ?? MIN_LEVEL]),
@@ -673,8 +690,14 @@ export function registerAttempt(gameKey, isCorrect) {
 
 /** Count a question without touching the difficulty (used by timed rounds). */
 export function countAttemptOnly(gameKey, isCorrect) {
-  state.questionsAnswered += 1;
   state.gamesTried.add(gameKey);
+  countPracticeAnswer(isCorrect);
+}
+
+// Primary practice contributes to session accuracy without awarding badges
+// for playing the original game.
+export function countPracticeAnswer(isCorrect) {
+  state.questionsAnswered += 1;
   if (isCorrect) state.correctAnswered += 1;
   emitChange();
 }

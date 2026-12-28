@@ -1,7 +1,8 @@
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
 import { NAV } from "../../web/js/nav.js";
-import { VI } from "../../web/js/i18n-vi.js";
+import { TRANSLATIONS } from "../../web/js/i18n-data.js";
+const VI = TRANSLATIONS.vi;
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch({args:["--no-sandbox"]});
 try {

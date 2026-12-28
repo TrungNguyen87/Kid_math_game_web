@@ -9,6 +9,56 @@ rediscover them.
 
 ---
 
+## Session 21 — 28 December 2026
+
+**Branch** `work` for `main`
+
+### Asked
+
+Add exercises from the start to the end of primary school in every
+category and level, in Dutch, English and Vietnamese. Commit under the
+owner's configured identity and push to the repository.
+
+### Decisions and findings
+
+- The original game ladder reaches secondary school. Renumbering it would
+  change saved progress and the meaning of medals, bosses and rewards.
+  Added a separate grade selector and ten practice steps for each game,
+  with direct links in both directions. The arcade companions practise the
+  underlying skills through untimed questions.
+- Dutch groups 1–8 share eight practice bands with English preschool through
+  Grade 6 and Vietnamese early years, lớp 1–5 and a final review. The
+  initial selection is groep 3 / Grade 1 / lớp 1. Labels are guides for
+  families. We have not mapped these to formal national standards.
+- Practice uses its own best scores per player, language, grade, game and
+  step. The first submitted choice counts. Changing grade or leaving a
+  round cannot farm coins. Read-aloud uses an installed local voice and
+  excludes answer choices and solution text.
+- The first generator sweep found only three different examples for a
+  five-question ratio round in Grade 2. Expanded the combinations and
+  checked for duplicates within rounds. Numeric foils also made the
+  middle value a reliable guess. Varied its position. Reintroducing both
+  problems in a temporary copy caused three regression tests to fail.
+
+### Verification and limits
+
+- All 327 Node tests passed. The primary tests generate two sets of
+  questions for all 6,480 language, grade, activity and step combinations,
+  including the mixed activity. They also check selected solutions against
+  the displayed quantities and exercise old profiles, switches and reset.
+- Lint, the 93-file precache check, browser smoke across 36 routes and
+  both race modes, the stamped GitHub Pages simulation, Vietnamese mobile
+  navigation and the island challenge checks passed.
+- Inspected desktop and mobile layouts. The primary browser test used
+  360 × 740 touch emulation, played a round, retried a locked choice,
+  switched languages, checked all activities and reloaded offline. It
+  checked reading text with a simulated voice. Actual pronunciation and
+  voice availability depend on the device.
+- The generators check for duplicate prompts with the same visual and
+  answer within one round. Familiar examples can return on later rounds.
+
+---
+
 ## Session 20 — 28 November 2026
 
 **Branch:** `ccr-31df086f-duoxyz`

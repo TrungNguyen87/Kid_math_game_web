@@ -43,6 +43,7 @@ const SUBPATH = "/Kid_math_game_web/";
 const BUILD_ID = "pagesim00001"; // 12 characters, like ${GITHUB_SHA::12}
 // Kept in step with nav.js: every page must load under the Pages sub-path.
 const ROUTES = [
+  "primary",
   "home", "leerhapjes", "tafel", "breuken", "meten", "procenten", "algebra", "meetkunde", "verhoudingen",
   "getallen", "bliksemronde", "getallenjacht", "logica", "code", "lezen", "woorden", "spelling",
   "fladdervogel", "sprongheld", "lavatoren", "turbokart", "rekendoku", "tafeltactiek", "pretparkbaas",

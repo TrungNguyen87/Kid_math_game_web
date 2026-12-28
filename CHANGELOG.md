@@ -5,6 +5,29 @@ The format is loosely based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added (round 22 - primary practice for every game in Dutch, English and Vietnamese)
+
+- Added **Basisschool / Primary school / Tiểu học** on Home, in the menu,
+  beside game level pickers and in the in-app guide. Every one of the
+  26 games has companion practice at eight school bands and ten steps.
+  A mixed round draws one question from each of the five categories.
+- New activities include counting and grouping pictures, letter matching,
+  short stories, word problems, measurement, spatial turns, deduction and
+  strategy. Language practice includes native spelling and vocabulary
+  examples and draws on the existing reading library.
+- Five untimed questions per round, a medal for four correct answers,
+  locked choices after answering and feedback after each attempt. A device
+  with a matching local voice can read prompts and reading passages.
+- Saved the selected band and best scores on each profile. Grade practice
+  contributes to session accuracy and parent history. Original mastery and
+  rewards are unchanged. Included all new assets in the offline cache.
+
+**Verified** with `npm test` (327 passed), `npm run lint`,
+`npm run check:precache` (93 files), `npm run test:smoke` (36 routes and
+both race modes), `npm run test:pages` (stamped build and offline reload),
+and the standalone `primary-smoke.mjs`, `vi-smoke.mjs` and
+`island-smoke.mjs` browser tests in `tests/web/`.
+
 ### Added (round 21 - levels 8 and 9 at secondary-school level, endless play and pause, the Boss Arena, a README page)
 
 The request: a child had finished every level (7) of every game - make all

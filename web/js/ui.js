@@ -76,6 +76,11 @@ export function expander(summaryText, contentNode, { open = false } = {}) {
 export function levelPicker(gameKey, onChange) {
   const wrap = el("div.kmg-levelpicker");
   const label = el("div.kmg-levelpicker-label", { text: t("common.choose_level") });
+  if (gameKey !== "compete") {
+    label.append(el("a.kmg-school-link", {
+      href: "#/primary?game=" + gameKey, text: "🎒 " + t("primary.link"),
+    }));
+  }
   const max = getMaxLevel(gameKey);
   const levels = getLevels(gameKey);
   // One column per level, so every level (0-9) sits on one row.
